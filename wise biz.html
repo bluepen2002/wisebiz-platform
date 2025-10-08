@@ -1,1057 +1,1198 @@
-<!-- Save as wisebiz-app.html -->
+<!-- Save this file as wisebiz-spa.html -->
 <!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
-<title>WISEBIZ — Full App (Single File)</title>
+<title>WISEBIZ — All-in-one Dashboard</title>
 <style>
-  :root{
-    --teal:#00796b;
-    --gold:#d4af37;
-    --bg:#f6f7f7;
-    --text:#1f2933;
-    --card:#ffffff;
-    --muted:#6b7280;
-    --success:#16a34a;
-  }
-  *{box-sizing:border-box}
-  html,body{height:100%;}
-  body{
-    margin:0;
-    font-family:Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
-    background:var(--bg);
-    color:var(--text);
-    display:flex;
-    flex-direction:column;
-    min-height:100vh;
-  }
+:root{
+  --teal:#00796b;
+  --gold:#d4af37;
+  --bg:#f6f7f7;
+  --card:#ffffff;
+  --text:#1f2933;
+  --muted:#6b7280;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0; font-family:Inter, system-ui, -apple-system, "Segoe UI", Roboto, Arial;
+  background:var(--bg); color:var(--text); display:flex; flex-direction:column; min-height:100vh;
+}
 
-  /* Header / Nav */
-  header{
-    background:linear-gradient(90deg,var(--teal), #00695c);
-    color:white;
-    padding:12px 18px;
-    display:flex;
-    align-items:center;
-    justify-content:space-between;
-    gap:16px;
-  }
-  .brand { display:flex; align-items:center; gap:12px; cursor:pointer; }
-  .brand img{height:40px;}
-  .brand h1{font-size:18px; margin:0; letter-spacing:0.5px}
-  nav.main-nav{display:flex; gap:12px; align-items:center;}
-  nav.main-nav button{
-    background:transparent; color:white; border:none; padding:8px 10px; cursor:pointer; font-weight:600;
-  }
-  nav.main-nav button.active{ border-bottom:3px solid var(--gold); color:var(--gold) }
+/* HEADER */
+header{
+  background:linear-gradient(90deg,var(--teal),#00695c);
+  color:#fff; padding:12px 18px; display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;
+  position:sticky; top:0; z-index:50;
+}
+.logo { display:flex; align-items:center; gap:10px; cursor:pointer; text-decoration:none; color:white; }
+.logo img{ height:44px; border-radius:6px; }
+.logo h1{ font-size:18px; margin:0; font-weight:700; letter-spacing:0.4px }
+.topnav { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+.topnav button{ background:transparent; border:none; color:white; padding:8px 12px; cursor:pointer; font-weight:700; border-radius:8px;}
+.topnav button.active{ background:rgba(255,255,255,0.08) }
 
-  /* Layout */
-  .container{max-width:1200px; margin:20px auto; width:94%; flex:1; display:block;}
-  .page{display:none}
-  .page.active{display:block}
+/* MAIN LAYOUT */
+.app {
+  display:flex; gap:20px; max-width:1200px; margin:20px auto; width:94%; flex:1;
+  align-items:flex-start;
+}
+.sidebar {
+  width:260px; min-width:200px;
+}
+.sidebar .card{
+  position:sticky; top:84px;
+}
 
-  /* Grid helpers */
-  .grid{display:grid; gap:16px}
-  .grid.cols-3{grid-template-columns:repeat(3,1fr)}
-  .grid.cols-2{grid-template-columns:repeat(2,1fr)}
-  .grid.cols-1{grid-template-columns:1fr}
+/* content area */
+.content { flex:1 }
 
-  /* Cards */
-  .card{
-    background:var(--card);
-    border-radius:12px;
-    padding:16px;
-    box-shadow:0 6px 16px rgba(8,15,20,0.06);
-  }
+/* cards */
+.card{
+  background:var(--card); border-radius:12px; padding:14px; box-shadow:0 8px 26px rgba(8,15,20,0.06);
+  margin-bottom:16px;
+}
 
-  /* Shared UI */
-  h2{color:var(--teal); margin:0 0 12px 0}
-  button.btn{
-    background:var(--teal); color:white; border:none; padding:10px 14px; border-radius:8px; cursor:pointer; font-weight:700;
-  }
-  button.btn.alt{ background:var(--gold); color:#111; }
-  small.note{display:block; color:var(--muted); margin-top:6px}
+/* hero */
+.hero{ text-align:left; padding:18px 0; }
+.hero h2{ color:var(--teal); margin:0 0 6px 0 }
+.hero p{ margin:0; color:var(--muted) }
 
-  /* PRODUCT LAYOUT */
-  .product-grid{display:grid; gap:14px; grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
-  .product-card{display:flex; flex-direction:column; gap:8px; align-items:stretch}
-  .product-card img{width:100%; height:140px; object-fit:cover; border-radius:8px}
-  .price{color:var(--gold); font-weight:800}
+/* search & filters */
+.filters{ display:flex; gap:8px; flex-wrap:wrap; margin:12px 0; align-items:center }
+input[type="text"], select { padding:10px; border-radius:8px; border:1px solid #e6eef0; min-width:160px }
+.btn{ padding:10px 14px; border-radius:8px; border:none; cursor:pointer; font-weight:700 }
+.btn.primary{ background:var(--teal); color:white }
+.btn.gold{ background:var(--gold); color:#111 }
 
-  /* CART */
-  #cartFloating{
-    position:fixed; right:18px; bottom:18px; width:300px; max-height:60vh; overflow:auto; border-radius:12px; z-index:60;
-  }
-  .cart-floating-inner{padding:12px}
+/* product grid */
+.product-grid{ display:grid; gap:16px; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); margin-top:8px }
+.product{ display:flex; flex-direction:column; border-radius:10px; overflow:hidden; background:var(--card) }
+.product img{ width:100%; height:160px; object-fit:cover }
+.product-body{ padding:10px; display:flex; flex-direction:column; gap:6px; }
+.product h4{ margin:0; color:var(--teal) }
+.price{ color:var(--gold); font-weight:800 }
 
-  /* TABLES */
-  table{width:100%; border-collapse:collapse; margin-top:8px}
-  th,td{padding:10px; border-bottom:1px solid #eee; text-align:left}
-  th{background:var(--teal); color:white}
+/* cart modal */
+.cart-floating{ position:fixed; right:18px; bottom:18px; width:320px; max-height:65vh; overflow:auto; background:var(--card); border-radius:12px; box-shadow:0 10px 30px rgba(0,0,0,0.12); z-index:80; display:none }
+.cart-floating .head{ padding:12px; display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #eee }
+.cart-floating .items{ padding:12px }
 
-  /* FORM */
-  input, select, textarea{
-    width:100%; padding:10px; border-radius:8px; border:1px solid #e6eef0; margin-top:8px;
-    font-size:14px;
-  }
+/* form elements */
+label{ display:block; margin-top:8px; font-weight:600 }
+input,select,textarea{ width:100%; padding:10px; border-radius:8px; border:1px solid #e6eef0; margin-top:6px }
 
-  /* Footer pinned */
-  footer{
-    background:var(--teal); color:white; padding:12px; text-align:center; margin-top:auto;
-  }
+/* tables */
+table{ width:100%; border-collapse:collapse }
+th,td{ padding:10px; border-bottom:1px solid #eee; text-align:left }
+th{ background:var(--teal); color:white }
 
-  /* Responsive adjustments */
-  @media (max-width:900px){
-    nav.main-nav{display:none}
-    .mobile-menu{display:flex; gap:8px}
-  }
-  @media (max-width:600px){
-    .brand h1{font-size:16px}
-    .container{width:96%}
-    #cartFloating{width:90%; right:5%; left:5%}
-  }
+/* footer pinned bottom */
+footer{ background:var(--teal); color:white; text-align:center; padding:12px; margin-top:16px }
 
-  /* Small UI bits */
-  .pill{display:inline-block; padding:6px 10px; border-radius:999px; background:#f1f5f9; color:var(--muted); font-weight:600}
-  .muted{color:var(--muted)}
-  .flex{display:flex; gap:12px; align-items:center}
-  .space-between{display:flex; justify-content:space-between; align-items:center}
-  .hide{display:none}
-  .link-like{background:none;border:none;color:var(--teal);cursor:pointer;font-weight:600}
-  .svg-arch{width:100%; height:auto; border:1px solid #eee; border-radius:8px; background:white; padding:12px}
+/* responsiveness */
+@media (max-width:980px){
+  .app{ flex-direction:column }
+  .sidebar{ width:100%; position:static }
+  .cart-floating{ width:90%; right:5% }
+}
+.hidden{ display:none }
+.small{ font-size:13px; color:var(--muted) }
+.center{ text-align:center }
+
+/* admin-only badge */
+.badge{ background:#eaf8f6; color:var(--teal); padding:6px 8px; border-radius:999px; font-weight:700; font-size:12px }
+
+/* subtle link look */
+.link-like{ background:none;border:none;color:var(--teal); cursor:pointer; font-weight:700; padding:0 }
 </style>
 </head>
 <body>
 
-<!-- HEADER -->
 <header>
-  <div class="brand" onclick="showPage('home')">
-    <img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='64' height='64'><rect rx='12' width='64' height='64' fill='%2300796b'/><text x='32' y='38' font-size='26' font-family='Arial' fill='%23d4af37' text-anchor='middle'>W</text></svg>" alt="logo">
+  <a class="logo" id="logo" title="Click 5x or press Ctrl+Alt+A for admin login">
+    <img src="assets/logo.png" alt="logo" id="logoImg">
     <h1>WISEBIZ</h1>
-  </div>
+  </a>
 
-  <nav class="main-nav" id="mainNav">
-    <button class="active" data-page="home" onclick="navClick(event)">Home</button>
-    <button data-page="products" onclick="navClick(event)">Products</button>
-    <button data-page="membership" onclick="navClick(event)">Membership</button>
-    <button data-page="referrals" onclick="navClick(event)">Referrals</button>
-    <button data-page="wallet" onclick="navClick(event)">Wallet</button>
-    <button data-page="delivery" onclick="navClick(event)">Delivery</button>
-    <button data-page="seller" onclick="navClick(event)">Seller</button>
-    <button data-page="admin" onclick="navClick(event)">Admin</button>
-    <button data-page="community" onclick="navClick(event)">Community</button>
-    <button data-page="apidocs" onclick="navClick(event)">API Docs</button>
-    <button data-page="architecture" onclick="navClick(event)">Architecture</button>
-    <button data-page="contact" onclick="navClick(event)">Contact</button>
-    <button data-page="login" onclick="navClick(event)" id="authBtn">Login</button>
+  <nav class="topnav" id="topnav">
+    <button data-page="home" class="active">Home</button>
+    <button data-page="products">Products</button>
+    <button data-page="membership">Membership</button>
+    <button data-page="referrals">Referrals</button>
+    <button data-page="wallet">Wallet</button>
+    <button data-page="seller">Seller</button>
+    <button data-page="admin">Admin</button>
+    <button data-page="community">Community</button>
+    <button data-page="contact">Contact</button>
+    <button id="authBtn" data-page="auth">Login</button>
+    <button id="cartToggle">Cart (0)</button>
   </nav>
-
-  <div class="mobile-menu">
-    <button class="pill" onclick="showPage('cart')">Cart (<span id="cartCount">0</span>)</button>
-  </div>
 </header>
 
-<!-- MAIN CONTAINER (all pages are sections inside) -->
-<div class="container">
-  <!-- HOME -->
-  <section id="home" class="page active">
-    <div class="grid" style="grid-template-columns:1fr 320px; gap:16px;">
-      <div>
-        <div class="card">
-          <h2>Welcome to WISEBIZ</h2>
-          <p class="muted">Membership-based e-commerce platform with commissions, referrals, and verified product listings. Earn from sales, referrals, and verified listings. Get started by signing up and selecting a membership tier.</p>
-          <div style="margin-top:16px" class="flex">
-            <button class="btn" onclick="showPage('products')">Browse Products</button>
-            <button class="btn alt" onclick="showPage('membership')">Choose Membership</button>
-          </div>
-        </div>
-
-        <div style="margin-top:16px" class="card">
-          <h3>Featured Products</h3>
-          <div id="featuredProducts" class="product-grid" style="margin-top:12px"></div>
-        </div>
-
-        <div style="margin-top:16px" class="card">
-          <h3>Announcements</h3>
-          <ul>
-            <li class="muted">Commission payouts are processed every Tuesday.</li>
-            <li class="muted">Payments held until delivery confirmation.</li>
-            <li class="muted">Admin approval required for product listings.</li>
-          </ul>
+<div class="app">
+  <aside class="sidebar">
+    <div class="card" id="accountCard">
+      <div id="accountArea">
+        <p class="small">Not signed in</p>
+        <div style="margin-top:8px">
+          <button class="btn primary" onclick="showPage('auth')">Login / Signup</button>
         </div>
       </div>
-
-      <aside>
-        <div class="card">
-          <h3>Your Account</h3>
-          <div id="accountBox">
-            <p class="muted">Not signed in.</p>
-            <button class="btn" onclick="showPage('login')">Login / Signup</button>
-          </div>
-        </div>
-
-        <div style="margin-top:16px" class="card">
-          <h3>Quick Links</h3>
-          <div style="display:flex;flex-direction:column;gap:8px;margin-top:8px">
-            <button class="link-like" onclick="showPage('referrals')">Referral Dashboard</button>
-            <button class="link-like" onclick="showPage('wallet')">Wallet & Withdrawals</button>
-            <button class="link-like" onclick="showPage('delivery')">Delivery Tracking</button>
-            <button class="link-like" onclick="showPage('seller')">Become a Seller</button>
-          </div>
-        </div>
-      </aside>
     </div>
-  </section>
 
-  <!-- PRODUCTS -->
-  <section id="products" class="page">
     <div class="card">
-      <div class="space-between">
-        <h2>Products</h2>
-        <div>
-          <input type="text" id="searchProducts" placeholder="Search products..." oninput="renderProducts()"/>
-        </div>
+      <h3>Quick Links</h3>
+      <div style="display:flex;flex-direction:column;gap:8px;margin-top:10px">
+        <button class="link-like" onclick="showPage('products')">Browse Products</button>
+        <button class="link-like" onclick="showPage('seller')">Sell a Product</button>
+        <button class="link-like" onclick="showPage('referrals')">Referrals</button>
+        <button class="link-like" onclick="showPage('wallet')">Wallet</button>
+        <button class="link-like" onclick="showPage('admin')">Admin (hidden)</button>
       </div>
-      <div style="margin-top:12px" id="productsGrid" class="product-grid"></div>
     </div>
-  </section>
 
-  <!-- PRODUCT DETAILS (single product view) -->
-  <section id="productDetails" class="page">
     <div class="card">
-      <button class="link-like" onclick="showPage('products')">&larr; Back to products</button>
-      <div class="grid" style="grid-template-columns:1fr 360px; gap:16px; margin-top:12px">
-        <div>
-          <img id="pdImg" src="" alt="" style="width:100%; height:300px; object-fit:cover; border-radius:8px">
-          <h2 id="pdName"></h2>
-          <p id="pdDesc" class="muted"></p>
-        </div>
-        <aside>
-          <div class="card">
-            <div class="space-between">
-              <div>
-                <div class="price" id="pdPrice"></div>
-                <small class="muted">Delivery fee will apply</small>
-              </div>
-              <div><button class="btn" id="pdAddBtn">Add to Cart</button></div>
-            </div>
-            <hr style="margin:12px 0">
-            <div>
-              <label>Seller</label>
-              <p class="muted" id="pdSeller"></p>
-              <label style="margin-top:8px">Stock</label>
-              <p class="muted" id="pdStock"></p>
+      <h3>Membership</h3>
+      <p class="small">Bronze • Silver • Gold — upgrade to increase rewards.</p>
+      <div style="margin-top:8px"><button class="btn gold" onclick="showPage('membership')">View tiers</button></div>
+    </div>
+  </aside>
+
+  <main class="content">
+    <!-- HOME -->
+    <section id="home" class="view card">
+      <div class="hero">
+        <h2>Welcome to WISEBIZ</h2>
+        <p>A membership-based e-commerce platform — buy, sell, earn referrals and commissions.</p>
+      </div>
+
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+          <div>
+            <strong>Search products</strong>
+            <div class="filters" style="margin-top:8px">
+              <input type="text" id="homeSearch" placeholder="Search product or seller...">
+              <select id="homeCat">
+                <option value="all">All categories</option>
+                <option value="tech">Tech</option>
+                <option value="fashion">Fashion</option>
+                <option value="home">Home</option>
+              </select>
+              <select id="homeSort">
+                <option value="">Sort</option>
+                <option value="price_asc">Price ↑</option>
+                <option value="price_desc">Price ↓</option>
+              </select>
+              <button class="btn primary" onclick="applyHomeFilters()">Search</button>
             </div>
           </div>
-        </aside>
-      </div>
-    </div>
-  </section>
 
-  <!-- CART -->
-  <section id="cart" class="page">
-    <div class="card">
-      <h2>Your Cart</h2>
-      <div id="cartContainer" style="margin-top:12px"></div>
-      <div class="space-between" style="margin-top:12px">
-        <div class="muted">Subtotal</div>
-        <div class="price" id="cartSubtotal">Ksh 0</div>
-      </div>
-      <div style="margin-top:12px" class="flex">
-        <button class="btn" onclick="proceedToCheckout()">Proceed to Checkout</button>
-        <button class="btn alt" onclick="clearCart()" style="margin-left:8px">Clear Cart</button>
-      </div>
-    </div>
-  </section>
+          <div class="center small" style="min-width:180px">
+            <div>Featured products & quick actions</div>
+            <div style="margin-top:8px"><button class="btn" onclick="showPage('products')">Browse all</button> <button class="btn gold" onclick="showPage('seller')">Sell</button></div>
+          </div>
+        </div>
 
-  <!-- MEMBERSHIP -->
-  <section id="membership" class="page">
-    <div class="card">
-      <h2>Membership Tiers</h2>
-      <div style="margin-top:12px" class="grid cols-3" id="tiersGrid">
+        <div id="homeProducts" class="product-grid" style="margin-top:16px"></div>
+      </div>
+    </section>
+
+    <!-- PRODUCTS -->
+    <section id="products" class="view card hidden">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+        <h3>Products</h3>
+        <div style="display:flex;gap:8px;align-items:center">
+          <input type="text" id="searchQ" placeholder="Search products..." oninput="renderProducts()">
+          <select id="filterCat" onchange="renderProducts()"><option value="">All categories</option><option value="tech">Tech</option><option value="fashion">Fashion</option><option value="home">Home</option></select>
+          <select id="filterSort" onchange="renderProducts()"><option value="">Sort</option><option value="price_asc">Price ↑</option><option value="price_desc">Price ↓</option></select>
+        </div>
+      </div>
+
+      <div id="productsGrid" class="product-grid" style="margin-top:12px"></div>
+    </section>
+
+    <!-- MEMBERSHIP -->
+    <section id="membership" class="view card hidden">
+      <h3>Membership Tiers</h3>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:12px">
         <!-- tiers injected -->
       </div>
-      <small class="note">Selecting a membership determines your commission rates and referral rewards.</small>
-    </div>
-  </section>
+      <small class="small">Upgrade to increase your commission and referral rewards.</small>
+    </section>
 
-  <!-- AUTH (LOGIN / SIGNUP) -->
-  <section id="login" class="page">
-    <div class="card" style="max-width:600px; margin:auto">
-      <div style="display:flex; gap:8px; margin-bottom:12px">
-        <button class="btn" onclick="toggleAuth('login')">Login</button>
-        <button class="btn alt" onclick="toggleAuth('signup')">Signup</button>
-      </div>
-
-      <form id="loginForm" onsubmit="handleLogin(event)" class="authForm">
-        <h3>Login</h3>
-        <label>Email</label><input id="loginEmail" type="email" required>
-        <label>Password</label><input id="loginPassword" type="password" required>
-        <button class="btn" type="submit">Login</button>
-      </form>
-
-      <form id="signupForm" onsubmit="handleSignup(event)" class="authForm hide">
-        <h3>Create Account</h3>
-        <label>Full Name</label><input id="signupName" required>
-        <label>Email</label><input id="signupEmail" type="email" required>
-        <label>Password</label><input id="signupPassword" type="password" required>
-        <label>Referral Code (optional)</label><input id="signupRef">
-        <label>Membership Tier</label>
-        <select id="signupTier" required>
-          <option value="">Select Tier</option>
-        </select>
-        <button class="btn alt" type="submit">Sign up</button>
-      </form>
-
-      <small class="note">This demo stores user data in localStorage. For production, use a secure backend with hashed passwords.</small>
-    </div>
-  </section>
-
-  <!-- REFERRALS -->
-  <section id="referrals" class="page">
-    <div class="grid" style="grid-template-columns:1fr 360px; gap:16px">
-      <div class="card">
-        <h2>Referral Dashboard</h2>
-        <div style="margin-top:12px">
-          <label>Your Referral Link</label>
-          <input id="myReferralLink" readonly>
-          <button class="btn" onclick="copyReferral()">Copy Link</button>
+    <!-- REFERRALS (visible to sellers & admin) -->
+    <section id="referrals" class="view card hidden">
+      <h3>Referrals Dashboard</h3>
+      <div style="display:flex;gap:12px;flex-wrap:wrap">
+        <div style="flex:1">
+          <label>Your referral code</label>
+          <div style="display:flex;gap:8px">
+            <input id="myRef" readonly>
+            <button class="btn" onclick="copyReferral()">Copy</button>
+          </div>
         </div>
-
-        <div style="margin-top:16px">
-          <h3>Direct Referrals</h3>
-          <table id="directRefTable"><tr><th>Name</th><th>Tier</th><th>Reward</th></tr></table>
-        </div>
-
-        <div style="margin-top:16px">
-          <h3>Indirect Referrals</h3>
-          <table id="indirectRefTable"><tr><th>Name</th><th>Tier</th><th>Reward</th></tr></table>
+        <div style="width:300px">
+          <label>Referral summary</label>
+          <div style="background:#f8fafc;padding:10px;border-radius:8px">
+            <div>Direct: <span id="refDirect">Ksh 0</span></div>
+            <div>Indirect: <span id="refIndirect">Ksh 0</span></div>
+            <div style="margin-top:6px">Total earned: <strong id="refTotal">Ksh 0</strong></div>
+          </div>
         </div>
       </div>
 
-      <aside>
-        <div class="card">
-          <h3>Commission History</h3>
-          <table id="commissionHistory"><tr><th>Date</th><th>Source</th><th>Amount</th><th>Status</th></tr></table>
-        </div>
-
-        <div style="margin-top:12px" class="card">
-          <h3>Referral Tips</h3>
-          <ul class="muted">
-            <li>Share your referral link on social media.</li>
-            <li>Encourage signups and product purchases to earn rewards.</li>
-            <li>Direct and indirect referrals both earn rewards based on tier.</li>
-          </ul>
-        </div>
-      </aside>
-    </div>
-  </section>
-
-  <!-- WALLET -->
-  <section id="wallet" class="page">
-    <div class="card">
-      <h2>Wallet & Withdrawals</h2>
-      <div class="grid cols-3" style="margin-top:12px">
-        <div class="card">
-          <h3>Total Earnings</h3>
-          <div class="amount" id="wTotal">Ksh 0</div>
-        </div>
-        <div class="card">
-          <h3>Pending</h3>
-          <div class="amount" id="wPending">Ksh 0</div>
-        </div>
-        <div class="card">
-          <h3>Available</h3>
-          <div class="amount" id="wAvailable">Ksh 0</div>
-        </div>
-      </div>
-
-      <div style="margin-top:16px" class="card">
-        <h3>Withdraw</h3>
-        <form id="withdrawForm" onsubmit="requestWithdraw(event)">
-          <label>Method</label>
-          <select id="withdrawMethod" required>
-            <option value="">Select</option>
-            <option value="mpesa">M-Pesa</option>
-            <option value="paypal">PayPal</option>
-          </select>
-          <label>Account (phone/email)</label>
-          <input id="withdrawAccount" required>
-          <label>Amount (Ksh)</label>
-          <input id="withdrawAmount" type="number" min="1" required>
-          <button class="btn" type="submit">Request Withdrawal</button>
-        </form>
-        <small id="withdrawMsg" class="note"></small>
-      </div>
-
-      <div style="margin-top:16px" class="card">
-        <h3>Transactions</h3>
-        <table id="txTable">
-          <tr><th>Date</th><th>Desc</th><th>Amount</th><th>Status</th></tr>
+      <div style="margin-top:12px">
+        <h4>Referral History</h4>
+        <table>
+          <thead><tr><th>Referred User</th><th>Type</th><th>Amount</th><th>Date</th></tr></thead>
+          <tbody id="refTable"></tbody>
         </table>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- DELIVERY -->
-  <section id="delivery" class="page">
-    <div class="card">
-      <h2>Delivery & Verification</h2>
-      <div id="deliveryList" style="margin-top:12px" class="grid cols-2"></div>
-      <small class="note" style="margin-top:8px">Confirm delivery to release payment from escrow to seller and trigger commission schedule.</small>
-    </div>
-  </section>
+    <!-- WALLET -->
+    <section id="wallet" class="view card hidden">
+      <h3>Wallet & Withdrawals</h3>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:12px">
+        <div class="card small"><div>Total earnings</div><div style="font-weight:800;margin-top:8px" id="walletTotal">Ksh 0</div></div>
+        <div class="card small"><div>Pending</div><div style="font-weight:800;margin-top:8px" id="walletPending">Ksh 0</div></div>
+        <div class="card small"><div>Available</div><div style="font-weight:800;margin-top:8px" id="walletAvailable">Ksh 0</div></div>
+      </div>
 
-  <!-- SELLER DASHBOARD -->
-  <section id="seller" class="page">
-    <div class="card">
-      <h2>Seller Dashboard — Submit Product</h2>
-      <form id="sellerForm" onsubmit="submitProduct(event)">
-        <label>Seller Name</label><input id="sellerName" required>
-        <label>Product Name</label><input id="sellerProduct" required>
-        <label>Category</label><input id="sellerCategory" required>
-        <label>Price (Ksh)</label><input id="sellerPrice" type="number" required>
-        <label>Stock</label><input id="sellerStock" type="number" value="1" required>
-        <label>Upload License (simulated)</label>
-        <input id="sellerLicense" placeholder="license-file.pdf (simulated)">
-        <button class="btn" type="submit">Submit for Approval</button>
+      <div class="card" style="margin-top:12px">
+        <h4>Request Withdrawal</h4>
+        <form id="withdrawForm">
+          <label>Method</label>
+          <select id="withdrawMethod"><option value="">Select</option><option value="mpesa">M-Pesa</option><option value="paypal">PayPal</option></select>
+          <label>Account (phone/email)</label><input id="withdrawAccount">
+          <label>Amount (Ksh)</label><input id="withdrawAmount" type="number" min="1">
+          <div style="margin-top:12px"><button class="btn primary" type="submit">Request Withdrawal</button></div>
+        </form>
+        <small class="small">Withdrawals are pending admin approval in this demo.</small>
+      </div>
+
+      <div class="card">
+        <h4>Transactions</h4>
+        <table><thead><tr><th>Date</th><th>Desc</th><th>Amount</th><th>Status</th></tr></thead><tbody id="txTable"></tbody></table>
+      </div>
+    </section>
+
+    <!-- SELLER -->
+    <section id="seller" class="view card hidden">
+      <h3>Seller Dashboard — Submit Product</h3>
+      <form id="sellerForm" class="card">
+        <label>Seller Name</label><input id="sellerName">
+        <label>Product Name</label><input id="sellerProduct">
+        <label>Category</label><select id="sellerCategory"><option value="tech">Tech</option><option value="fashion">Fashion</option><option value="home">Home</option></select>
+        <label>Price (Ksh)</label><input id="sellerPrice" type="number">
+        <label>Stock</label><input id="sellerStock" type="number" value="1">
+        <label>Upload Image</label><input id="sellerImage" type="file" accept="image/*">
+        <img id="sellerPreview" style="display:none;max-width:200px;margin-top:8px;border-radius:8px">
+        <div style="margin-top:12px"><button class="btn primary" type="submit">Submit for Approval</button></div>
+        <small class="small">Submitted products require admin approval before listing.</small>
       </form>
-      <div style="margin-top:12px" class="card">
-        <h3>Your Submitted Products</h3>
-        <table id="sellerTable"><tr><th>Product</th><th>Price</th><th>Status</th></tr></table>
+
+      <div class="card">
+        <h4>Your Submitted Products</h4>
+        <div id="sellerPendingList"></div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- ADMIN -->
-  <section id="admin" class="page">
-    <div class="card">
-      <h2>Admin — Approvals & Overview</h2>
-
-      <div style="margin-top:12px" class="card">
-        <h3>Pending Product Approvals</h3>
-        <table id="adminProductTable"><tr><th>Seller</th><th>Product</th><th>Price</th><th>License</th><th>Action</th></tr></table>
+    <!-- ADMIN (hidden gate) -->
+    <section id="admin" class="view card hidden">
+      <h3>Admin Console</h3>
+      <div class="card">
+        <h4>Pending Product Approvals</h4>
+        <table><thead><tr><th>Seller</th><th>Product</th><th>Price</th><th>Preview</th><th>Action</th></tr></thead><tbody id="pendingTable"></tbody></table>
       </div>
 
-      <div style="margin-top:12px" class="card">
-        <h3>Pending Withdrawals</h3>
-        <table id="adminWithdrawTable"><tr><th>User</th><th>Amount</th><th>Method</th><th>Action</th></tr></table>
+      <div class="card">
+        <h4>All Products</h4>
+        <table><thead><tr><th>Product</th><th>Seller</th><th>Price</th><th>Action</th></tr></thead><tbody id="allProductsTable"></tbody></table>
       </div>
 
-      <div style="margin-top:12px" class="card">
-        <h3>Members & Commissions Overview</h3>
-        <table id="adminMemberTable"><tr><th>Name</th><th>Tier</th><th>Commissions</th></tr></table>
+      <div class="card">
+        <h4>Pending Withdrawals</h4>
+        <table><thead><tr><th>User</th><th>Amount</th><th>Method</th><th>Action</th></tr></thead><tbody id="pendingWithdraws"></tbody></table>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- COMMUNITY / MENTORSHIP -->
-  <section id="community" class="page">
-    <div class="card">
-      <h2>Community & Mentorship</h2>
-      <p class="muted">Join training programs, mentorship sessions, and community events to grow your business skills.</p>
+    <!-- COMMUNITY -->
+    <section id="community" class="view card hidden">
+      <h3>Community & Mentorship</h3>
+      <p class="small">Upcoming trainings & mentorship programs.</p>
+      <ul id="eventsList">
+        <li>Sales & Marketing — 10 Oct 2025</li>
+        <li>Product Photography — 17 Oct 2025</li>
+        <li>Inventory Management — 24 Oct 2025</li>
+      </ul>
+      <div style="margin-top:12px"><button class="btn primary" onclick="applyMentor()">Apply for Mentorship</button></div>
+    </section>
 
-      <div style="margin-top:12px" class="grid cols-2">
-        <div class="card">
-          <h3>Upcoming Trainings</h3>
-          <ul>
-            <li><strong>Sales & Marketing</strong> — 10 Oct 2025</li>
-            <li><strong>Product Photography</strong> — 17 Oct 2025</li>
-            <li><strong>Inventory Management</strong> — 24 Oct 2025</li>
-          </ul>
+    <!-- CONTACT -->
+    <section id="contact" class="view card hidden">
+      <h3>Contact & Support</h3>
+      <form id="contactForm">
+        <label>Name</label><input id="contactName">
+        <label>Email</label><input id="contactEmail" type="email">
+        <label>Message</label><textarea id="contactMessage" rows="4"></textarea>
+        <div style="margin-top:12px"><button class="btn primary" type="submit">Send Message</button></div>
+      </form>
+      <small class="small">Messages are saved to local demo storage only.</small>
+    </section>
+
+    <!-- AUTH / PROFILE -->
+    <section id="auth" class="view card hidden">
+      <div style="display:flex;gap:12px;flex-wrap:wrap">
+        <div style="flex:1;min-width:280px" class="card">
+          <h4>Login</h4>
+          <form id="loginForm">
+            <label>Email</label><input id="loginEmail" type="email" required>
+            <label>Password</label><input id="loginPassword" type="password" required>
+            <div style="margin-top:10px"><button class="btn primary" type="submit">Login</button> <button class="btn gold" type="button" id="switchSignup">Sign up</button></div>
+          </form>
+          <p class="small" style="margin-top:8px">Hidden admin login: press <strong>Ctrl+Alt+A</strong> or click the logo 5 times to open admin sign-in modal.</p>
         </div>
 
-        <div class="card">
-          <h3>Mentorship Program</h3>
-          <p class="muted">Apply to be paired with a mentor.</p>
-          <label>Apply Reason</label>
-          <textarea id="mentorReason" rows="4"></textarea>
-          <button class="btn" onclick="applyMentor()">Apply</button>
+        <div style="flex:1;min-width:280px" class="card" id="signupCard">
+          <h4>Sign Up</h4>
+          <form id="signupForm">
+            <label>Full name</label><input id="suName" required>
+            <label>Email</label><input id="suEmail" type="email" required>
+            <label>Password</label><input id="suPassword" type="password" required>
+            <label>Role</label>
+            <select id="suRole"><option value="buyer">Buyer</option><option value="seller">Seller</option></select>
+            <label>Referral Code (optional)</label><input id="suRef">
+            <div style="margin-top:10px"><button class="btn primary" type="submit">Create account</button></div>
+          </form>
         </div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- API DOCUMENTATION -->
-  <section id="apidocs" class="page">
-    <div class="card">
-      <h2>API Documentation (summary)</h2>
-      <p class="muted">These are suggested endpoints for the backend services. Implement them in Node/Express (or your preferred stack).</p>
-
-      <pre style="background:#f8fafc;padding:12px;border-radius:8px;overflow:auto">
-GET /api/products
-POST /api/products        (seller submit)
-GET /api/products/:id
-PUT /api/products/:id     (admin approve/update)
-DELETE /api/products/:id
-
-POST /api/auth/signup
-POST /api/auth/login
-GET  /api/users/:id
-
-POST /api/payments/mpesa/stk      -> initiate STK
-POST /api/payments/mpesa/callback -> daraja webhook
-POST /api/payments/paypal/create-order
-POST /api/payments/paypal/capture-order
-POST /api/payments/withdraw       -> admin payout
-GET  /api/payments/status/:id
-
-GET /api/referrals/:userId
-POST /api/referrals/track
-
-GET /api/admin/dashboard
-      </pre>
-      <small class="note">When you implement the backend I will generate OpenAPI (Swagger) docs from these endpoints.</small>
-    </div>
-  </section>
-
-  <!-- ARCHITECTURE -->
-  <section id="architecture" class="page">
-    <div class="card">
-      <h2>System Architecture</h2>
-      <div class="svg-arch">
-        <!-- Simple architecture SVG / diagram -->
-        <svg width="100%" height="300" viewBox="0 0 1000 300" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet">
-          <defs>
-            <style>.t{font-family:Arial; font-size:12px; fill:#fff}</style>
-          </defs>
-          <!-- Frontend -->
-          <rect x="20" y="30" width="200" height="80" rx="10" fill="#00796b" />
-          <text x="120" y="70" class="t" text-anchor="middle">Frontend (Browser)</text>
-
-          <!-- Backend -->
-          <rect x="280" y="20" width="200" height="110" rx="10" fill="#263238" />
-          <text x="380" y="70" class="t" text-anchor="middle">Backend (Node/Express)</text>
-
-          <!-- DB -->
-          <rect x="560" y="20" width="160" height="110" rx="10" fill="#37474f" />
-          <text x="640" y="70" class="t" text-anchor="middle">Database (MongoDB)</text>
-
-          <!-- Payments -->
-          <rect x="760" y="20" width="200" height="110" rx="10" fill="#00695c" />
-          <text x="860" y="70" class="t" text-anchor="middle">Payment Gateways</text>
-          <text x="860" y="90" class="t" text-anchor="middle">M-Pesa / PayPal / Airtel</text>
-
-          <!-- Arrows -->
-          <line x1="220" y1="70" x2="280" y2="70" stroke="#111" stroke-width="2" marker-end="url(#arrow)"/>
-          <line x1="480" y1="70" x2="560" y2="70" stroke="#111" stroke-width="2" marker-end="url(#arrow)"/>
-          <line x1="720" y1="70" x2="760" y2="70" stroke="#111" stroke-width="2" marker-end="url(#arrow)"/>
-
-          <defs>
-            <marker id="arrow" markerWidth="10" markerHeight="10" refX="5" refY="5" orient="auto">
-              <path d="M0,0 L10,5 L0,10 z" fill="#111" />
-            </marker>
-          </defs>
-        </svg>
-      </div>
-      <small class="note">Flow: Frontend → Backend (auth, product, referral logic) → Database → Payment Gateways. Admin & Worker services handle approvals and payouts.</small>
-    </div>
-  </section>
-
-  <!-- CONTACT -->
-  <section id="contact" class="page">
-    <div class="card">
-      <h2>Contact & Support</h2>
-      <form onsubmit="submitContact(event)">
-        <label>Name</label><input id="contactName" required>
-        <label>Email</label><input id="contactEmail" type="email" required>
-        <label>Message</label><textarea id="contactMessage" rows="5" required></textarea>
-        <button class="btn" type="submit">Send Message</button>
-      </form>
-      <small class="note">For production, send this to a support email or ticketing system (server-side).</small>
-    </div>
-  </section>
+    <!-- PROFILE -->
+    <section id="profile" class="view card hidden">
+      <h3>Profile</h3>
+      <div id="profileArea"></div>
+    </section>
+  </main>
 </div>
 
-<!-- CART FLOATING -->
-<div id="cartFloating" class="card hide">
-  <div class="cart-floating-inner">
-    <div class="space-between"><strong>Cart</strong><button class="link-like" onclick="showPage('cart')">Open</button></div>
-    <div id="cartFloatingItems" style="margin-top:8px"></div>
-    <div style="margin-top:10px" class="space-between">
-      <strong>Total</strong><strong id="cartFloatingTotal">Ksh 0</strong>
-    </div>
-    <div style="margin-top:8px">
-      <button class="btn" onclick="showPage('cart')">Checkout</button>
-    </div>
+<!-- CART PANEL -->
+<div id="cartPanel" class="cart-floating">
+  <div class="head">
+    <strong>Cart</strong>
+    <div><button class="link-like" onclick="closeCart()">Close</button></div>
+  </div>
+  <div id="cartItems" class="items"></div>
+  <div style="padding:12px;border-top:1px solid #eee;display:flex;justify-content:space-between;align-items:center">
+    <div><strong>Total</strong>: <span id="cartTotal">Ksh 0</span></div>
+    <div><button class="btn primary" onclick="checkout()">Checkout</button></div>
   </div>
 </div>
 
-<footer>© 2025 WISEBIZ • Built for demo — wire backend to go live</footer>
+<footer>© 2025 WISEBIZ | Empowering Smart Business Growth</footer>
+
+<!-- ADMIN LOGIN MODAL (hidden) -->
+<div id="adminModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.4);align-items:center;justify-content:center;z-index:200">
+  <div style="background:white;padding:18px;border-radius:10px;width:360px;box-shadow:0 12px 30px rgba(0,0,0,0.3)">
+    <h3 style="margin:0 0 8px">Admin Sign In</h3>
+    <form id="adminLoginForm">
+      <label>Email</label><input id="adminEmail" type="email" value="admin@wisebiz.com">
+      <label>Password</label><input id="adminPassword" type="password" value="admin123">
+      <div style="margin-top:12px;display:flex;gap:8px;justify-content:flex-end">
+        <button type="button" class="btn" onclick="closeAdminModal()">Cancel</button>
+        <button class="btn primary" type="submit">Sign in</button>
+      </div>
+    </form>
+  </div>
+</div>
 
 <script>
-/* -------------------------
-   App Data & Initial State
-   ------------------------- */
-const sampleProducts = [
-  { id:1, name:'Smart Watch', price:4500, desc:'Fitness tracker with heart rate monitor.', img:'https://via.placeholder.com/600x400?text=Smart+Watch', seller:'Derrick', stock:10 },
-  { id:2, name:'Wireless Headphones', price:3200, desc:'Noise cancelling earbuds.', img:'https://via.placeholder.com/600x400?text=Headphones', seller:'Mary', stock:8 },
-  { id:3, name:'Bluetooth Speaker', price:1800, desc:'Portable speaker with deep bass.', img:'https://via.placeholder.com/600x400?text=Speaker', seller:'John', stock:15 },
-  { id:4, name:'Phone Tripod', price:950, desc:'Adjustable tripod for phones.', img:'https://via.placeholder.com/600x400?text=Tripod', seller:'Anna', stock:20 },
-];
-const TIERS = [
-  { id:'bronze', name:'Bronze', commission:0.02, direct:100, indirect:50, reg:350, delivery:300 },
-  { id:'silver', name:'Silver', commission:0.025, direct:200, indirect:80, reg:550, delivery:500 },
-  { id:'gold', name:'Gold', commission:0.03, direct:300, indirect:100, reg:850, delivery:800 },
-];
+/* ============================
+   Data & Default Initialization
+   ============================ */
 
-/* Load persistent data from localStorage or init */
-let PRODUCTS = JSON.parse(localStorage.getItem('wb_products')) || [...sampleProducts];
-let CART = JSON.parse(localStorage.getItem('wb_cart')) || [];
-let USERS = JSON.parse(localStorage.getItem('wb_users')) || []; // {id,name,email,password,tier,ref}
-let CURRENT_USER = JSON.parse(localStorage.getItem('wb_current')) || null;
-let REFERRALS = JSON.parse(localStorage.getItem('wb_referrals')) || []; // {userId,refCode,type,amount,date}
-let WALLET_TX = JSON.parse(localStorage.getItem('wb_tx')) || []; // transactions
-let PENDING_PRODUCTS = JSON.parse(localStorage.getItem('wb_pending_products')) || []; // seller submissions
-let PENDING_WITHDRAWS = JSON.parse(localStorage.getItem('wb_pending_withdraws')) || []; // {user,amount,method,account}
-let DELIVERIES = JSON.parse(localStorage.getItem('wb_deliveries')) || []; // {id,productId,status,progress,verified}
-let COMMISSIONS = JSON.parse(localStorage.getItem('wb_commissions')) || []; // {user,amount,source,date,status}
+/* Membership tiers reference */
+const TIERS = {
+  bronze: {name:'Bronze', commission:0.02, direct:100, indirect:50, reg:350, delivery:300},
+  silver: {name:'Silver', commission:0.025, direct:200, indirect:80, reg:550, delivery:500},
+  gold: {name:'Gold', commission:0.03, direct:300, indirect:100, reg:850, delivery:800},
+};
 
-/* Save helper */
-function persistAll(){ 
-  localStorage.setItem('wb_products', JSON.stringify(PRODUCTS));
-  localStorage.setItem('wb_cart', JSON.stringify(CART));
-  localStorage.setItem('wb_users', JSON.stringify(USERS));
-  localStorage.setItem('wb_current', JSON.stringify(CURRENT_USER));
-  localStorage.setItem('wb_referrals', JSON.stringify(REFERRALS));
-  localStorage.setItem('wb_tx', JSON.stringify(WALLET_TX));
-  localStorage.setItem('wb_pending_products', JSON.stringify(PENDING_PRODUCTS));
-  localStorage.setItem('wb_pending_withdraws', JSON.stringify(PENDING_WITHDRAWS));
-  localStorage.setItem('wb_deliveries', JSON.stringify(DELIVERIES));
-  localStorage.setItem('wb_commissions', JSON.stringify(COMMISSIONS));
+/* Helper: persist / read localStorage keys */
+const store = {
+  get(k, fallback) { try{ return JSON.parse(localStorage.getItem(k)) ?? fallback } catch(e){return fallback} },
+  set(k,v){ localStorage.setItem(k, JSON.stringify(v)) }
+};
+
+/* Seed demo users (one admin) if none */
+if(!store.get('wb_users')) {
+  store.set('wb_users', [
+    { id:1, name:'Admin', email:'admin@wisebiz.com', password:'admin123', role:'admin', tier:'gold', refCode:'ADMIN01', refBy:null, wallet:{available:0,pending:0} }
+  ]);
 }
 
-/* -------------------------
-   Navigation & Page Logic
-   ------------------------- */
-function navClick(e){
+/* Seed demo products if none */
+if(!store.get('wb_products')) {
+  const seed = [
+    {id:101,name:'Smart Watch',category:'tech',price:4500,img:'https://via.placeholder.com/800x600?text=Smart+Watch',seller:'Official',status:'approved'},
+    {id:102,name:'Wireless Headphones',category:'tech',price:3200,img:'https://via.placeholder.com/800x600?text=Headphones',seller:'Official',status:'approved'},
+    {id:103,name:'Bluetooth Speaker',category:'tech',price:1800,img:'https://via.placeholder.com/800x600?text=Speaker',seller:'Official',status:'approved'},
+    {id:104,name:'Phone Tripod',category:'home',price:950,img:'https://via.placeholder.com/800x600?text=Tripod',seller:'Official',status:'approved'},
+  ];
+  store.set('wb_products', seed);
+}
+
+/* Ensure other collections exist */
+store.set('wb_pending_products', store.get('wb_pending_products', []));
+store.set('wb_cart', store.get('wb_cart', []));
+store.set('wb_referrals', store.get('wb_referrals', []));
+store.set('wb_commissions', store.get('wb_commissions', []));
+store.set('wb_deliveries', store.get('wb_deliveries', []));
+store.set('wb_withdraws', store.get('wb_withdraws', []));
+
+/* Current user (logged in) */
+let CURRENT = store.get('wb_current', null); // {id,name,email,role,tier,refCode,refBy,wallet}
+
+/* Utility: find user by email */
+function findUserByEmail(email){ return store.get('wb_users',[]).find(u=>u.email===email) }
+
+/* ============================
+   NAV & PAGE MANAGEMENT
+   ============================ */
+const pages = Array.from(document.querySelectorAll('.topnav button')).filter(b=>b.dataset.page);
+pages.forEach(btn=> btn.addEventListener('click', (e)=> {
   const page = e.currentTarget.dataset.page;
   showPage(page);
-  // highlight nav
-  document.querySelectorAll('nav.main-nav button').forEach(b=>b.classList.remove('active'));
-  e.currentTarget.classList.add('active');
-}
+  document.querySelectorAll('.topnav button').forEach(b=>b.classList.toggle('active', b.dataset.page===page));
+}));
+
 function showPage(id){
-  document.querySelectorAll('.page').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.view').forEach(v=>v.classList.add('hidden'));
   const el = document.getElementById(id);
-  if(el) el.classList.add('active');
-
-  // update nav active
-  document.querySelectorAll('nav.main-nav button').forEach(b=>{
-    b.classList.toggle('active', b.dataset.page === id);
-  });
-
-  // special actions
-  if(id === 'products'){ renderProducts(); window.scrollTo(0,0); }
-  if(id === 'home'){ renderFeatured(); updateAccountBox(); }
-  if(id === 'cart'){ renderCart(); }
-  if(id === 'membership'){ renderTiers(); }
-  if(id === 'login'){ updateAuthForms(); }
-  if(id === 'referrals'){ renderReferrals(); }
-  if(id === 'wallet'){ renderWallet(); }
-  if(id === 'delivery'){ renderDeliveries(); }
-  if(id === 'admin'){ renderAdminTables(); }
-  if(id === 'seller'){ renderSellerTable(); populateSignupTiers(); }
-  if(id === 'community'){ /* nothing extra */ }
-  if(id === 'apidocs'){ /* nothing */ }
-  if(id === 'architecture'){ /* nothing */ }
-  if(id === 'contact'){ /* nothing */ }
+  if(el) el.classList.remove('hidden');
+  // refresh content for certain pages
+  if(id==='home') renderHomeProducts();
+  if(id==='products') renderProducts();
+  if(id==='membership') renderTiers();
+  if(id==='referrals') renderReferralsUI();
+  if(id==='wallet') renderWallet();
+  if(id==='seller') renderSellerPending();
+  if(id==='admin') { if(!requireAdmin()) return; renderAdminTables(); }
+  if(id==='profile') renderProfile();
+  // update auth button label
+  updateAccountCard();
 }
 
-/* -------------------------
-   PRODUCT RENDERING & CART
-   ------------------------- */
-function renderProducts(){
-  const q = document.getElementById('searchProducts')?.value?.toLowerCase() || '';
-  const grid = document.getElementById('productsGrid');
-  grid.innerHTML = '';
-  PRODUCTS.filter(p => p.name.toLowerCase().includes(q) || p.desc.toLowerCase().includes(q)).forEach(p=>{
-    const div = document.createElement('div'); div.className='card product-card';
-    div.innerHTML = `
-      <img src="${p.img}" alt="${escapeHtml(p.name)}">
-      <div>
-        <h4>${escapeHtml(p.name)}</h4>
-        <p class="muted">${escapeHtml(p.desc)}</p>
-        <div class="space-between"><div class="price">Ksh ${p.price.toLocaleString()}</div><div><button class="btn" onclick="viewProduct(${p.id})">View</button></div></div>
-      </div>
-    `;
-    grid.appendChild(div);
-  });
-}
+/* Auth button wiring */
+document.getElementById('authBtn').addEventListener('click', ()=> {
+  const user = getCurrentUser();
+  if(user) showPage('profile'); else showPage('auth');
+});
 
-function renderFeatured(){
-  const el = document.getElementById('featuredProducts');
-  el.innerHTML='';
-  (PRODUCTS.slice(0,3)).forEach(p=>{
-    const d = document.createElement('div'); d.className='product-card card';
-    d.innerHTML = `<img src="${p.img}"><h4>${escapeHtml(p.name)}</h4><div class="price">Ksh ${p.price.toLocaleString()}</div><button class="btn" onclick="viewProduct(${p.id})">View</button>`;
-    el.appendChild(d);
-  });
-}
+/* ============================
+   AUTH: Signup / Login / Admin hidden
+   ============================ */
+function getCurrentUser(){ return CURRENT || JSON.parse(localStorage.getItem('wb_current') || 'null') }
+function setCurrentUser(user){ CURRENT = user; localStorage.setItem('wb_current', JSON.stringify(user)); updateAccountCard(); }
 
-function viewProduct(id){
-  const p = PRODUCTS.find(x=>x.id===id);
-  if(!p) return alert('Product not found');
-  document.getElementById('pdImg').src = p.img;
-  document.getElementById('pdName').innerText = p.name;
-  document.getElementById('pdDesc').innerText = p.desc;
-  document.getElementById('pdPrice').innerText = 'Ksh ' + p.price.toLocaleString();
-  document.getElementById('pdSeller').innerText = p.seller;
-  document.getElementById('pdStock').innerText = p.stock;
-  document.getElementById('pdAddBtn').onclick = ()=>{ addToCart(id); };
-  showPage('productDetails');
-}
-
-function addToCart(productId){
-  const prod = PRODUCTS.find(p=>p.id===productId);
-  if(!prod) return alert('Product not found');
-  CART.push({ ...prod, qty:1 });
-  persistAll();
-  renderCart();
-  toast(`${prod.name} added to cart`);
-}
-
-function renderCart(){
-  const container = document.getElementById('cartContainer');
-  container.innerHTML='';
-  if(CART.length===0){ container.innerHTML='<p class="muted">Your cart is empty.</p>'; hideCartFloating(); updateCartCount(); return; }
-  const table = document.createElement('table');
-  table.innerHTML = `<tr><th>Product</th><th>Price</th><th>Qty</th><th></th></tr>`;
-  let subtotal = 0;
-  CART.forEach((c,idx)=>{
-    subtotal += c.price * (c.qty||1);
-    const tr = document.createElement('tr');
-    tr.innerHTML = `<td>${escapeHtml(c.name)}</td><td>Ksh ${c.price.toLocaleString()}</td><td>${c.qty}</td><td><button class="link-like" onclick="removeCart(${idx})">Remove</button></td>`;
-    table.appendChild(tr);
-  });
-  container.appendChild(table);
-  document.getElementById('cartSubtotal').innerText = 'Ksh ' + subtotal.toLocaleString();
-  updateCartFloating();
-  updateCartCount();
-}
-
-function removeCart(i){
-  CART.splice(i,1); persistAll(); renderCart();
-}
-
-function clearCart(){ if(confirm('Clear cart?')){ CART=[]; persistAll(); renderCart(); } }
-
-function updateCartFloating(){
-  if(CART.length===0){ hideCartFloating(); return; }
-  const el = document.getElementById('cartFloating');
-  el.classList.remove('hide');
-  const itemsDiv = document.getElementById('cartFloatingItems'); itemsDiv.innerHTML='';
-  let total=0;
-  CART.forEach(c=>{
-    total += c.price;
-    const div = document.createElement('div'); div.className='muted';
-    div.innerHTML = `<div class="space-between"><div>${escapeHtml(c.name)}</div><div>Ksh ${c.price.toLocaleString()}</div></div>`;
-    itemsDiv.appendChild(div);
-  });
-  document.getElementById('cartFloatingTotal').innerText = 'Ksh ' + total.toLocaleString();
-}
-
-function hideCartFloating(){ document.getElementById('cartFloating').classList.add('hide'); }
-
-function updateCartCount(){ document.getElementById('cartCount').innerText = CART.length; persistAll(); }
-
-/* -------------------------
-   CHECKOUT (SIMULATED)
-   ------------------------- */
-function proceedToCheckout(){
-  if(!CURRENT_USER){ alert('Please sign in to checkout'); showPage('login'); return; }
-  if(CART.length===0){ alert('Cart is empty'); return; }
-  // Create a simple order and delivery record
-  const subtotal = CART.reduce((s,i)=>s + i.price * (i.qty||1), 0);
-  const deliveryFee = 300; // could vary by tier
-  const total = subtotal + deliveryFee;
-  // Save delivery record
-  const orderId = Date.now();
-  DELIVERIES.push({ id: orderId, productIds: CART.map(c=>c.id), status:'Pending', progress:20, price: total, date: new Date().toISOString().slice(0,10), user: CURRENT_USER.email, verified:false });
-  WALLET_TX.push({ date: new Date().toISOString().slice(0,10), desc:`Order ${orderId}`, amount: -total, status:'Held' });
-  // Mark commissions pending for seller & referral
-  // For demo, add commission entries
-  COMMISSIONS.push({ user: CURRENT_USER.email, amount: Math.round(total * 0.02), source:`Order ${orderId}`, date: new Date().toISOString().slice(0,10), status:'Pending' });
-  // Save and clear cart
-  CART = []; persistAll();
-  renderCart(); renderDeliveries(); renderWallet();
-  alert(`Checkout complete (simulated). Order ${orderId} placed. Payment held until delivery.`)
-}
-
-/* -------------------------
-   MEMBERSHIP / TIERS
-   ------------------------- */
-function renderTiers(){
-  const grid = document.getElementById('tiersGrid');
-  grid.innerHTML='';
-  TIERS.forEach(t=>{
-    const div = document.createElement('div'); div.className='card';
-    div.innerHTML = `<h3>${t.name}</h3><div class="price">Registration Ksh ${t.reg}</div>
-      <ul class="muted"><li>Commission: ${(t.commission*100).toFixed(2)}%</li><li>Direct: Ksh ${t.direct}</li><li>Indirect: Ksh ${t.indirect}</li><li>Delivery fee: Ksh ${t.delivery}</li></ul>
-      <button class="btn" onclick="chooseTier('${t.id}')">Choose ${t.name}</button>`;
-    grid.appendChild(div);
-  });
-}
-function chooseTier(tierId){
-  if(!CURRENT_USER){ alert('Please login/sign up to select a tier'); showPage('login'); return; }
-  CURRENT_USER.tier = tierId; USERS = USERS.map(u => u.email === CURRENT_USER.email ? CURRENT_USER : u); persistAll(); updateAccountBox();
-  alert('Membership updated to ' + (TIERS.find(t=>t.id===tierId).name));
-}
-
-/* -------------------------
-   AUTH (signup/login)
-   ------------------------- */
-function toggleAuth(which){
-  document.getElementById('loginForm').classList.toggle('hide', which!=='login');
-  document.getElementById('signupForm').classList.toggle('hide', which!=='signup');
-}
-function populateSignupTiers(){
-  const sel = document.getElementById('signupTier'); sel.innerHTML = '<option value="">Select Tier</option>';
-  TIERS.forEach(t=> sel.innerHTML += `<option value="${t.id}">${t.name}</option>`);
-}
-function handleSignup(e){
-  e.preventDefault();
-  const name = document.getElementById('signupName').value.trim();
-  const email = document.getElementById('signupEmail').value.trim();
-  const pass = document.getElementById('signupPassword').value;
-  const ref = document.getElementById('signupRef').value.trim();
-  const tier = document.getElementById('signupTier').value;
-  if(USERS.find(u=>u.email===email)){ return alert('Email already registered'); }
-  const user = { id: Date.now(), name, email, password:pass, tier: tier||'bronze', refCode: 'WBZ'+Math.random().toString(36).slice(2,8).toUpperCase() };
-  USERS.push(user);
-  if(ref){ // record referral (simple)
-    REFERRALS.push({ user: email, refBy: ref, type:'direct', amount: TIERS.find(t=>t.id===user.tier).direct, date:new Date().toISOString().slice(0,10) });
-    COMMISSIONS.push({ user: ref, amount: TIERS.find(t=>t.id===user.tier).direct, source:'Direct Referral Signup', date:new Date().toISOString().slice(0,10), status:'Pending' });
+function updateAccountCard(){
+  const area = document.getElementById('accountArea');
+  const user = getCurrentUser();
+  const authBtn = document.getElementById('authBtn');
+  if(user){
+    area.innerHTML = `<strong>${escapeHtml(user.name)}</strong><div class="small">${escapeHtml(user.email)} • ${user.role}</div>
+      <div style="margin-top:8px"><button class="btn primary" onclick="showPage('profile')">Account</button>
+      <button class="btn" onclick="logout()">Logout</button></div>`;
+    authBtn.textContent = 'Account';
+  } else {
+    area.innerHTML = `<p class="small">Not signed in</p><div style="margin-top:8px"><button class="btn primary" onclick="showPage('auth')">Login / Signup</button></div>`;
+    authBtn.textContent = 'Login';
   }
-  CURRENT_USER = user;
-  persistAll();
-  updateAccountBox(); toast('Signup successful'); showPage('home');
 }
-function handleLogin(e){
+
+/* escape to avoid XSS in injected strings */
+function escapeHtml(s){ return String(s).replace(/[&<>"']/g,(m)=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])) }
+
+/* LOGOUT */
+function logout(){ CURRENT = null; localStorage.removeItem('wb_current'); updateAccountCard(); showPage('home'); alert('Logged out') }
+
+/* LOGIN (form) */
+document.getElementById('loginForm').addEventListener('submit', (e)=>{
   e.preventDefault();
   const email = document.getElementById('loginEmail').value.trim();
-  const pass = document.getElementById('loginPassword').value;
-  const user = USERS.find(u=>u.email===email && u.password===pass);
-  if(!user) return alert('Invalid credentials');
-  CURRENT_USER = user; persistAll(); updateAccountBox(); toast('Login successful'); showPage('home');
-}
-function logout(){
-  CURRENT_USER = null; persistAll(); updateAccountBox(); showPage('home');
-}
-function updateAccountBox(){
-  const box = document.getElementById('accountBox');
-  if(CURRENT_USER){
-    box.innerHTML = `<p><strong>${escapeHtml(CURRENT_USER.name)}</strong><br><small class="muted">${escapeHtml(CURRENT_USER.email)} • ${CURRENT_USER.tier || 'No tier'}</small></p>
-    <div style="margin-top:8px"><button class="btn" onclick="showPage('profile')">Profile</button> <button class="link-like" onclick="logout()">Logout</button></div>`;
-    document.getElementById('authBtn').innerText = 'Account';
-    document.getElementById('authBtn').onclick = ()=>showPage('profile');
+  const password = document.getElementById('loginPassword').value;
+  const users = store.get('wb_users', []);
+  const user = users.find(u => u.email === email && u.password === password);
+  if(user){
+    setCurrentUser(user);
+    alert('Login successful');
+    showPage('home');
   } else {
-    box.innerHTML = `<p class="muted">Not signed in.</p><button class="btn" onclick="showPage('login')">Login / Signup</button>`;
-    document.getElementById('authBtn').innerText = 'Login';
-    document.getElementById('authBtn').onclick = ()=>showPage('login');
+    alert('Invalid credentials (demo). Use signup to create an account or admin@wisebiz.com / admin123 for admin.');
+  }
+});
+
+/* SIGNUP */
+document.getElementById('signupForm').addEventListener('submit', (e)=>{
+  e.preventDefault();
+  const name = document.getElementById('suName').value.trim();
+  const email = document.getElementById('suEmail').value.trim();
+  const password = document.getElementById('suPassword').value;
+  const role = document.getElementById('suRole').value;
+  const ref = document.getElementById('suRef').value.trim();
+
+  if(findUserByEmail(email)){ alert('Email already exists'); return; }
+  const newUser = { id: Date.now(), name, email, password, role, tier:'bronze', refCode:'WBZ'+Math.random().toString(36).slice(2,8).toUpperCase(), refBy: ref||null, wallet:{available:0,pending:0}};
+  const users = store.get('wb_users', []);
+  users.push(newUser); store.set('wb_users', users);
+  setCurrentUser(newUser);
+
+  // REFERRAL: if used, credit direct and indirect
+  if(ref){
+    const referrer = users.find(u => u.refCode === ref);
+    if(referrer){
+      // direct reward amount depends on referrer's tier
+      const tierObj = TIERS[referrer.tier] || TIERS.bronze;
+      const amount = tierObj.direct;
+      addReferral({ refBy: referrer.refCode, userEmail: email, amount, type:'direct' });
+      creditUser(referrer.email, amount, 'Referral (direct)');
+
+      // indirect: if referrer has a refBy (their referrer)
+      if(referrer.refBy){
+        const indirectReferrer = users.find(u => u.refCode === referrer.refBy);
+        if(indirectReferrer){
+          const indAmt = TIERS[indirectReferrer.tier]?.indirect || TIERS.bronze.indirect;
+          addReferral({ refBy: indirectReferrer.refCode, userEmail: email, amount: indAmt, type:'indirect' });
+          creditUser(indirectReferrer.email, indAmt, 'Referral (indirect)');
+        }
+      }
+    }
+  }
+
+  alert('Account created (demo). You are logged in.');
+  showPage('home');
+});
+
+/* add referral record */
+function addReferral(r){
+  const list = store.get('wb_referrals', []);
+  list.push({ name: r.userEmail, refBy: r.refBy, amount: r.amount, type: r.type, date: new Date().toISOString().slice(0,10) });
+  store.set('wb_referrals', list);
+}
+
+/* credit user wallet: pending immediate to available for referrals */
+function creditUser(email, amount, desc){
+  const users = store.get('wb_users', []);
+  const u = users.find(x=>x.email===email);
+  if(u){
+    u.wallet = u.wallet || {available:0,pending:0};
+    u.wallet.available = (u.wallet.available || 0) + amount;
+    store.set('wb_users', users);
+    // record commission entry
+    const comms = store.get('wb_commissions', []);
+    comms.push({ user: email, amount, source: desc, date: new Date().toISOString().slice(0,10), status:'Available' });
+    store.set('wb_commissions', comms);
   }
 }
 
-/* -------------------------
-   REFERRALS & COMMISSIONS
-   ------------------------- */
-function renderReferrals(){
-  document.getElementById('myReferralLink').value = window.location.origin + '/?ref=' + (CURRENT_USER?.refCode || 'WBZDEMO');
-  const directTable = document.getElementById('directRefTable'); directTable.innerHTML = '<tr><th>Name</th><th>Tier</th><th>Reward</th></tr>';
-  const indirectTable = document.getElementById('indirectRefTable'); indirectTable.innerHTML = '<tr><th>Name</th><th>Tier</th><th>Reward</th></tr>';
-  const commissionTable = document.getElementById('commissionHistory'); commissionTable.innerHTML = '<tr><th>Date</th><th>Source</th><th>Amount</th><th>Status</th></tr>';
-  // populate from REFERRALS and COMMISSIONS
-  REFERRALS.filter(r=> r.refBy === (CURRENT_USER?.refCode)).forEach(r=>{
-    directTable.innerHTML += `<tr><td>${r.user}</td><td class="muted">--</td><td>Ksh ${r.amount}</td></tr>`;
-  });
-  // indirect (simple simulation)
-  REFERRALS.filter(r=> r.refBy && r.refBy !== (CURRENT_USER?.refCode) && Math.random()>0.7).slice(0,5).forEach(r=>{
-    indirectTable.innerHTML += `<tr><td>${r.user}</td><td class="muted">--</td><td>Ksh ${Math.round(r.amount/2)}</td></tr>`;
-  });
-  COMMISSIONS.filter(c=> c.user === (CURRENT_USER?.email)).forEach(c=>{
-    commissionTable.innerHTML += `<tr><td>${c.date}</td><td>${c.source}</td><td>Ksh ${c.amount}</td><td>${c.status}</td></tr>`;
-  });
-}
-function copyReferral(){ navigator.clipboard.writeText(document.getElementById('myReferralLink').value); toast('Referral link copied'); }
+/* SWITCH signup/login quick */
+document.getElementById('switchSignup').addEventListener('click', ()=> document.getElementById('suName').focus());
 
-/* -------------------------
-   WALLET / TRANSACTIONS / WITHDRAWALS
-   ------------------------- */
-function renderWallet(){
-  const total = COMMISSIONS.reduce((s,c)=> s + (c.amount || 0), 0);
-  const pending = COMMISSIONS.filter(c=>c.status !== 'Paid').reduce((s,c)=>s + (c.amount||0),0);
-  const tx = WALLET_TX;
-  const available = total - pending + tx.filter(t=>t.amount<0).reduce((s,t)=>s + t.amount, 0); // simplistic
-  document.getElementById('wTotal').innerText = 'Ksh ' + Math.round(total).toLocaleString();
-  document.getElementById('wPending').innerText = 'Ksh ' + Math.round(pending).toLocaleString();
-  document.getElementById('wAvailable').innerText = 'Ksh ' + Math.round(available).toLocaleString();
-  const table = document.getElementById('txTable'); table.innerHTML = '<tr><th>Date</th><th>Desc</th><th>Amount</th><th>Status</th></tr>';
-  tx.forEach(t=>{
-    const tr = document.createElement('tr');
-    tr.innerHTML = `<td>${t.date}</td><td>${escapeHtml(t.desc)}</td><td style="color:${t.amount<0?'red':'green'}">${t.amount<0?'-Ksh '+Math.abs(t.amount):'Ksh '+t.amount}</td><td>${t.status||'Completed'}</td>`;
-    table.appendChild(tr);
-  });
-}
+/* Admin hidden open: Ctrl+Alt+A or click logo 5x */
+let logoClicks = 0;
+document.getElementById('logo').addEventListener('click', ()=>{
+  logoClicks++;
+  if(logoClicks >= 5) { openAdminModal(); logoClicks = 0; }
+  setTimeout(()=>{ logoClicks = 0; }, 1200);
+});
+document.addEventListener('keydown', (e)=> {
+  if(e.ctrlKey && e.altKey && (e.key.toLowerCase() === 'a')) openAdminModal();
+});
 
-function requestWithdraw(e){
+/* Admin modal handlers */
+function openAdminModal(){ document.getElementById('adminModal').style.display='flex'; }
+function closeAdminModal(){ document.getElementById('adminModal').style.display='none'; }
+
+/* Admin login form */
+document.getElementById('adminLoginForm').addEventListener('submit', (e)=>{
   e.preventDefault();
-  if(!CURRENT_USER) return alert('Login required');
+  const email = document.getElementById('adminEmail').value.trim();
+  const password = document.getElementById('adminPassword').value;
+  const user = findUserByEmail(email);
+  if(user && user.password === password && user.role === 'admin'){
+    setCurrentUser(user); closeAdminModal(); alert('Admin signed in'); showPage('admin');
+  } else {
+    alert('Invalid admin credentials');
+  }
+});
+
+/* require admin */
+function requireAdmin(){ const u = getCurrentUser(); if(!u || u.role !== 'admin'){ alert('Admin access required'); return false } return true }
+
+/* ============================
+   PRODUCTS: render, search, sort
+   ============================ */
+
+function getAllProducts(){ return store.get('wb_products', []) }
+function getPendingProducts(){ return store.get('wb_pending_products', []) }
+
+/* Home featured products */
+function renderHomeProducts(){
+  const list = getAllProducts().filter(p => p.status === 'approved').slice(0,6);
+  const container = document.getElementById('homeProducts'); container.innerHTML = '';
+  list.forEach(p=>{
+    const d = document.createElement('div'); d.className='product card';
+    d.innerHTML = `<img src="${escapeHtml(p.img)}"><div class="product-body"><h4>${escapeHtml(p.name)}</h4><div class="price">Ksh ${Number(p.price).toLocaleString()}</div><div style="margin-top:auto"><button class="btn primary" onclick="viewProduct(${p.id})">View</button> <button class="btn gold" onclick="addToCart(${p.id})">Add</button></div></div>`;
+    container.appendChild(d);
+  });
+}
+
+/* Products page */
+function renderProducts(){
+  const q = document.getElementById('searchQ').value.trim().toLowerCase();
+  const cat = document.getElementById('filterCat').value;
+  const sort = document.getElementById('filterSort').value;
+  let list = getAllProducts().filter(p => p.status === 'approved');
+  if(q) list = list.filter(p => p.name.toLowerCase().includes(q) || (p.seller||'').toLowerCase().includes(q) || (p.category||'').toLowerCase().includes(q));
+  if(cat) list = list.filter(p => (p.category||'') === cat);
+  if(sort === 'price_asc') list = list.sort((a,b)=> a.price - b.price);
+  if(sort === 'price_desc') list = list.sort((a,b)=> b.price - a.price);
+  const grid = document.getElementById('productsGrid'); grid.innerHTML = '';
+  if(list.length === 0){ grid.innerHTML = '<p class="small">No products found.</p>'; return; }
+  list.forEach(p=>{
+    const div = document.createElement('div'); div.className='product card';
+    div.innerHTML = `<img src="${escapeHtml(p.img)}"><div class="product-body"><h4>${escapeHtml(p.name)}</h4><div class="small">Seller: ${escapeHtml(p.seller||'—')}</div><div class="price">Ksh ${Number(p.price).toLocaleString()}</div><div style="margin-top:auto"><button class="btn primary" onclick="viewProduct(${p.id})">View</button> <button class="btn gold" onclick="addToCart(${p.id})">Add</button></div></div>`;
+    grid.appendChild(div);
+  });
+}
+
+/* view product (go to product details simulated by alert) */
+function viewProduct(id){
+  const p = getAllProducts().concat(getPendingProducts()).find(x=>x.id===id);
+  if(!p) return alert('Product not found');
+  alert(`${p.name}\nPrice: Ksh ${p.price}\nCategory: ${p.category}\nSeller: ${p.seller}\nStatus: ${p.status || 'approved'}`);
+}
+
+/* product search from home filters */
+function applyHomeFilters(){
+  const q = document.getElementById('homeSearch').value.trim();
+  const cat = document.getElementById('homeCat').value;
+  const sort = document.getElementById('homeSort').value;
+  document.getElementById('searchQ').value = q;
+  document.getElementById('filterCat').value = (cat==='all'?'':cat);
+  document.getElementById('filterSort').value = sort;
+  showPage('products');
+}
+
+/* ============================
+   CART & CHECKOUT
+   ============================ */
+function getCart(){ return store.get('wb_cart', []) }
+function setCart(c){ store.set('wb_cart', c); updateCartUI(); }
+
+function addToCart(productId){
+  const p = getAllProducts().find(x=>x.id===productId);
+  if(!p) return alert('Product not available');
+  const cart = getCart();
+  const existingIndex = cart.findIndex(c=>c.id===productId);
+  if(existingIndex > -1){
+    cart[existingIndex].qty += 1;
+  } else {
+    cart.push({ id:p.id, name:p.name, price:p.price, qty:1 });
+  }
+  setCart(cart);
+  showCart();
+}
+
+function updateCartUI(){
+  const cart = getCart();
+  const count = cart.reduce((s,i)=>s+i.qty,0);
+  document.getElementById('cartToggle').textContent = `Cart (${count})`;
+  // update floating body
+  const items = document.getElementById('cartItems'); items.innerHTML = '';
+  let total = 0;
+  cart.forEach((c,idx)=>{
+    total += c.price * c.qty;
+    const row = document.createElement('div'); row.style.marginBottom='8px';
+    row.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center"><div><strong>${escapeHtml(c.name)}</strong><div class="small">Ksh ${Number(c.price).toLocaleString()} x ${c.qty}</div></div><div><button class="link-like" onclick="removeFromCart(${idx})">Remove</button></div></div>`;
+    items.appendChild(row);
+  });
+  document.getElementById('cartTotal').textContent = 'Ksh ' + Number(total).toLocaleString();
+}
+
+function removeFromCart(idx){ const cart = getCart(); cart.splice(idx,1); setCart(cart); }
+
+document.getElementById('cartToggle').addEventListener('click', showCart);
+function showCart(){ document.getElementById('cartPanel').style.display='block'; updateCartUI(); }
+function closeCart(){ document.getElementById('cartPanel').style.display='none' }
+
+/* CHECKOUT: create delivery record, hold payment, create commission & referral allocations */
+function checkout(){
+  const user = getCurrentUser();
+  if(!user){ alert('Please sign in to checkout'); showPage('auth'); return; }
+  const cart = getCart();
+  if(cart.length === 0) { alert('Cart is empty'); return; }
+
+  // compute subtotal
+  let subtotal = 0;
+  cart.forEach(c => { subtotal += Number(c.price) * Number(c.qty); });
+
+  // delivery fee simple flat or based on buyer tier
+  const buyerTier = user.tier || 'bronze';
+  const deliveryFee = TIERS[buyerTier]?.delivery || 300;
+
+  const total = subtotal + deliveryFee;
+
+  // Create delivery/order
+  const orderId = Date.now();
+  const deliveries = store.get('wb_deliveries', []);
+  deliveries.push({ id: orderId, user: user.email, items: cart, subtotal, deliveryFee, total, status:'Pending', held:true, date:new Date().toISOString().slice(0,10) });
+  store.set('wb_deliveries', deliveries);
+
+  // Hold payment: add tx record negative to wallet pending for seller payouts
+  // For each item, mark commission for seller based on seller's tier or default 0.02
+  cart.forEach(item=>{
+    // find seller
+    const prod = getAllProducts().find(p=>p.id===item.id) || getPendingProducts().find(p=>p.id===item.id);
+    const sellerEmail = prod?.sellerEmail || prod?.seller || 'platform';
+    // find seller user to get their tier (if exists)
+    const users = store.get('wb_users', []);
+    const sellerUser = users.find(u=>u.email === sellerEmail);
+    const sellerTier = sellerUser?.tier || 'bronze';
+    // commission rate — as defined in TIERS
+    const commissionRate = TIERS[sellerTier]?.commission || 0.02;
+    // careful arithmetic: calculate item total step by step
+    const itemPrice = Number(item.price);
+    const qty = Number(item.qty);
+    const itemTotal = itemPrice * qty;
+    // platformFee = itemTotal * commissionRate
+    const platformFee = Math.round(itemTotal * commissionRate);
+    const sellerEarnings = Math.round(itemTotal - platformFee);
+    // record commission entry (pending until delivery confirmation)
+    const comms = store.get('wb_commissions', []);
+    comms.push({ user: sellerEmail, amount: sellerEarnings, platformFee, source:'Sale order '+orderId, date:new Date().toISOString().slice(0,10), status:'Pending' });
+    store.set('wb_commissions', comms);
+  });
+
+  // Referral rewards (on purchase): credit direct and indirect to referrers of buyer
+  if(user.refBy){
+    const users = store.get('wb_users', []);
+    const directReferrer = users.find(u=>u.refCode === user.refBy);
+    if(directReferrer){
+      const amount = TIERS[directReferrer.tier]?.direct || TIERS.bronze.direct;
+      addReferral({ refBy: directReferrer.refCode, userEmail: user.email, amount, type:'direct-on-purchase' });
+      // credit to referrer pending release: add to their wallet.pending
+      creditPending(directReferrer.email, amount, `Referral reward (direct) for order ${orderId}`);
+      // indirect
+      if(directReferrer.refBy){
+        const indirect = users.find(u=>u.refCode === directReferrer.refBy);
+        if(indirect){
+          const indAmt = TIERS[indirect.tier]?.indirect || TIERS.bronze.indirect;
+          addReferral({ refBy: indirect.refCode, userEmail: user.email, amount: indAmt, type:'indirect-on-purchase' });
+          creditPending(indirect.email, indAmt, `Referral reward (indirect) for order ${orderId}`);
+        }
+      }
+    }
+  }
+
+  // push wallet transaction for buyer (simulated debit)
+  const tx = store.get('wb_withdraws', []);
+  tx.push({ id:Date.now(), user: user.email, type:'debit', amount: total, date:new Date().toISOString().slice(0,10), status:'Held' });
+  store.set('wb_withdraws', tx);
+
+  // clear cart
+  localStorage.removeItem('wb_cart'); setCart([]);
+
+  alert(`Order ${orderId} placed. Payment held until delivery confirmation.`);
+  showPage('delivery'); renderDeliveries();
+}
+
+/* creditPending: add amount to user's wallet.pending */
+function creditPending(email, amount, desc){
+  const users = store.get('wb_users', []);
+  const u = users.find(x=>x.email === email);
+  if(u){
+    u.wallet = u.wallet || {available:0,pending:0};
+    u.wallet.pending = (u.wallet.pending || 0) + amount;
+    store.set('wb_users', users);
+  }
+}
+
+/* when delivery confirmed: release commissions and update wallets */
+function confirmDelivery(orderId){
+  const deliveries = store.get('wb_deliveries', []);
+  const d = deliveries.find(x=>x.id === orderId);
+  if(!d) return alert('Order not found');
+  d.status = 'Delivered'; d.held = false;
+  store.set('wb_deliveries', deliveries);
+
+  // release commissions: find commission entries for this order — we used source 'Sale order '+orderId
+  const comms = store.get('wb_commissions', []);
+  comms.forEach(c => {
+    if(c.source && c.source.includes(orderId) && c.status === 'Pending'){
+      c.status = 'Paid';
+      // credit user available wallet
+      const users = store.get('wb_users', []);
+      const u = users.find(x=>x.email === c.user);
+      if(u){
+        u.wallet = u.wallet || {available:0,pending:0};
+        u.wallet.available = (u.wallet.available || 0) + c.amount;
+        // if previously pending entries existed, reduce pending (we used creditPending for referrals)
+        if(u.wallet.pending >= c.amount) { u.wallet.pending -= c.amount; }
+        store.set('wb_users', users);
+      }
+    }
+  });
+  store.set('wb_commissions', comms);
+
+  // change tx status for the order (buyer debit) to Completed
+  const txs = store.get('wb_withdraws', []);
+  txs.forEach(t => { if(t.status === 'Held' && t.user === d.user && t.amount === d.total) t.status = 'Completed' });
+  store.set('wb_withdraws', txs);
+
+  alert('Delivery confirmed — payments released and commissions paid.');
+  renderWallet(); renderDeliveries(); renderAdminTables();
+}
+
+/* RENDER DELIVERIES */
+function renderDeliveries(){
+  const list = store.get('wb_deliveries', []);
+  const el = document.querySelector('#allDeliveries') || null;
+  // If delivery view is the "delivery" page, display there; else just ensure wallets updated
+  // For demo we'll show deliveries in admin area only (but allow user view via wallet)
+  // Here we do nothing unless delivery view exists; admin can view deliveries via admin console
+}
+
+/* ============================
+   SELLER SUBMISSION (image handling)
+   ============================ */
+document.getElementById('sellerImage').addEventListener('change', (e)=>{
+  const file = e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = ()=>{ document.getElementById('sellerPreview').src = reader.result; document.getElementById('sellerPreview').style.display='block' }
+  reader.readAsDataURL(file);
+});
+
+document.getElementById('sellerForm').addEventListener('submit', (e)=>{
+  e.preventDefault();
+  const sellerName = document.getElementById('sellerName').value.trim() || (getCurrentUser()?.name || 'Guest Seller');
+  const name = document.getElementById('sellerProduct').value.trim();
+  const category = document.getElementById('sellerCategory').value;
+  const price = Number(document.getElementById('sellerPrice').value);
+  const stock = Number(document.getElementById('sellerStock').value);
+  const imgData = document.getElementById('sellerPreview').src || 'https://via.placeholder.com/800x600?text='+encodeURIComponent(name);
+
+  if(!name || !price) return alert('Add product name and price');
+
+  const pending = store.get('wb_pending_products', []);
+  const newProd = { id: Date.now(), seller: sellerName, sellerEmail: getCurrentUser()?.email || 'demo-seller', name, category, price, stock, img: imgData, status:'pending' };
+  pending.push(newProd); store.set('wb_pending_products', pending);
+
+  // reset form
+  e.target.reset(); document.getElementById('sellerPreview').style.display='none';
+  alert('Product submitted — pending admin approval');
+  renderSellerPending();
+  renderAdminTables();
+});
+
+/* list seller's pending submissions */
+function renderSellerPending(){
+  const pending = store.get('wb_pending_products', []);
+  const me = getCurrentUser()?.email;
+  const mine = pending.filter(p=>p.sellerEmail === me);
+  const el = document.getElementById('sellerPendingList'); el.innerHTML = '';
+  if(mine.length === 0) el.innerHTML = '<p class="small">No submitted products</p>';
+  mine.forEach(p=>{
+    const div = document.createElement('div'); div.style.display='flex'; div.style.gap='12px'; div.style.alignItems='center'; div.style.padding='8px 0';
+    div.innerHTML = `<img src="${p.img}" style="width:80px;height:60px;object-fit:cover;border-radius:6px"><div style="flex:1"><strong>${escapeHtml(p.name)}</strong><div class="small">Status: ${escapeHtml(p.status)}</div></div>`;
+    el.appendChild(div);
+  });
+}
+
+/* ============================
+   ADMIN: approvals / delete
+   ============================ */
+function renderAdminTables(){
+  if(!requireAdmin()) return;
+  // pending table
+  const pending = store.get('wb_pending_products', []);
+  const tbody = document.getElementById('pendingTable'); tbody.innerHTML = '';
+  if(pending.length === 0) tbody.innerHTML = '<tr><td colspan="5" class="small">No pending products</td></tr>';
+  pending.forEach(p=>{
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${escapeHtml(p.seller)}</td><td>${escapeHtml(p.name)}</td><td>Ksh ${Number(p.price).toLocaleString()}</td><td><img src="${p.img}" style="height:60px;border-radius:6px;object-fit:cover"></td>
+      <td><button class="btn primary" onclick="approveProduct(${p.id})">Approve</button> <button class="btn" onclick="rejectProduct(${p.id})">Reject</button></td>`;
+    tbody.appendChild(tr);
+  });
+
+  // all products table
+  const all = store.get('wb_products', []);
+  const allT = document.getElementById('allProductsTable'); allT.innerHTML = '';
+  if(all.length === 0) allT.innerHTML = '<tr><td colspan="4" class="small">No products</td></tr>';
+  all.forEach(p=>{
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${escapeHtml(p.name)}</td><td>${escapeHtml(p.seller)}</td><td>Ksh ${Number(p.price).toLocaleString()}</td><td><button class="btn" onclick="deleteProduct(${p.id})">Delete</button></td>`;
+    allT.appendChild(tr);
+  });
+
+  // pending withdraws
+  const withdraws = store.get('wb_withdraws', []);
+  const pw = document.getElementById('pendingWithdraws'); pw.innerHTML = '';
+  const pendingW = withdraws.filter(x=>x.status === 'Pending');
+  if(pendingW.length === 0) pw.innerHTML = '<tr><td colspan="4" class="small">No pending withdrawals</td></tr>';
+  pendingW.forEach(w=>{
+    const tr = document.createElement('tr'); tr.innerHTML = `<td>${escapeHtml(w.user)}</td><td>Ksh ${w.amount}</td><td>${escapeHtml(w.method||'')}</td><td><button class="btn primary" onclick="approveWithdraw(${w.id})">Approve</button></td>`;
+    pw.appendChild(tr);
+  });
+}
+
+/* approve pending product: move into products list */
+function approveProduct(id){
+  let pending = store.get('wb_pending_products', []);
+  const idx = pending.findIndex(x=>x.id===id);
+  if(idx === -1) return alert('Not found');
+  const prod = pending.splice(idx,1)[0]; prod.status='approved';
+  let products = store.get('wb_products', []); products.push(prod);
+  store.set('wb_pending_products', pending); store.set('wb_products', products);
+  renderAdminTables(); renderProducts(); renderHomeProducts();
+  alert('Product approved and listed');
+}
+
+/* reject product */
+function rejectProduct(id){
+  let pending = store.get('wb_pending_products', []);
+  pending = pending.filter(x=>x.id !== id);
+  store.set('wb_pending_products', pending);
+  renderAdminTables();
+  alert('Product rejected');
+}
+
+/* delete approved product */
+function deleteProduct(id){
+  let products = store.get('wb_products', []);
+  products = products.filter(x=>x.id !== id);
+  store.set('wb_products', products);
+  renderAdminTables(); renderProducts(); renderHomeProducts();
+  alert('Product deleted');
+}
+
+/* approve withdraw */
+function approveWithdraw(id){
+  let withdraws = store.get('wb_withdraws', []);
+  const w = withdraws.find(x=>x.id === id);
+  if(!w) return alert('Not found');
+  w.status = 'Completed';
+  store.set('wb_withdraws', withdraws);
+  alert('Withdrawal approved');
+  renderAdminTables(); renderWallet();
+}
+
+/* ============================
+   REFERRALS UI
+   ============================ */
+function renderReferralsUI(){
+  // set code
+  const user = getCurrentUser();
+  if(!user){ alert('Login required'); showPage('auth'); return; }
+  const code = user.refCode || (user.refCode = 'WBZ'+Math.random().toString(36).slice(2,8).toUpperCase());
+  // persist update
+  const users = store.get('wb_users', []);
+  const userObj = users.find(u=>u.email===user.email);
+  if(userObj && !userObj.refCode){ userObj.refCode = code; store.set('wb_users', users); setCurrentUser(userObj); }
+  document.getElementById('myRef').value = code;
+  // referral history
+  const list = store.get('wb_referrals', []).filter(r=> r.refBy === code || (getCurrentUser() && r.refBy === getCurrentUser().refCode));
+  const tbody = document.getElementById('refTable'); tbody.innerHTML = '';
+  let direct = 0, indirect = 0;
+  store.get('wb_referrals', []).forEach(r=>{
+    if(r.refBy === code && r.type?.includes('direct')) direct += r.amount;
+    if(r.refBy === code && r.type?.includes('indirect')) indirect += r.amount;
+  });
+  // populate table with all referrals involving user (either awarded to them or originated from their code)
+  store.get('wb_referrals', []).forEach(r=>{
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${escapeHtml(r.name)}</td><td>${escapeHtml(r.type)}</td><td>Ksh ${Number(r.amount)}</td><td>${escapeHtml(r.date)}</td>`;
+    tbody.appendChild(tr);
+  });
+  document.getElementById('refDirect').innerText = 'Ksh ' + direct;
+  document.getElementById('refIndirect').innerText = 'Ksh ' + indirect;
+  document.getElementById('refTotal').innerText = 'Ksh ' + (direct + indirect);
+}
+
+/* copy referral */
+function copyReferral(){ navigator.clipboard.writeText(document.getElementById('myRef').value); alert('Referral code copied') }
+
+/* ============================
+   WALLET & TRANSACTIONS
+   ============================ */
+function renderWallet(){
+  const user = getCurrentUser();
+  if(!user){ alert('Login required'); showPage('auth'); return; }
+  const users = store.get('wb_users', []);
+  const u = users.find(x=>x.email === user.email);
+  const total = (u?.wallet?.available || 0) + (u?.wallet?.pending || 0);
+  const pending = u?.wallet?.pending || 0;
+  const available = u?.wallet?.available || 0;
+  document.getElementById('walletTotal').innerText = 'Ksh ' + total;
+  document.getElementById('walletPending').innerText = 'Ksh ' + pending;
+  document.getElementById('walletAvailable').innerText = 'Ksh ' + available;
+
+  const txTable = document.getElementById('txTable'); txTable.innerHTML = '';
+  const withdraws = store.get('wb_withdraws', []);
+  withdraws.filter(t => t.user === user.email).forEach(t => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${escapeHtml(t.date)}</td><td>${escapeHtml(t.type || 'Withdraw')}</td><td>Ksh ${Number(t.amount)}</td><td>${escapeHtml(t.status)}</td>`;
+    txTable.appendChild(tr);
+  });
+}
+
+/* handle withdrawal request */
+document.getElementById('withdrawForm').addEventListener('submit', (e)=>{
+  e.preventDefault();
   const method = document.getElementById('withdrawMethod').value;
   const account = document.getElementById('withdrawAccount').value.trim();
   const amount = Number(document.getElementById('withdrawAmount').value);
-  if(!method || !account || !amount) return alert('Fill all fields');
-  // check available
-  const total = COMMISSIONS.reduce((s,c)=> s + (c.amount || 0), 0);
-  const pending = COMMISSIONS.filter(c=>c.status !== 'Paid').reduce((s,c)=>s + (c.amount||0),0);
-  const txSum = WALLET_TX.filter(t=>t.amount<0).reduce((s,t)=>s+t.amount,0);
-  const available = total - pending + txSum;
+  const user = getCurrentUser();
+  if(!user) { alert('Login required'); showPage('auth'); return; }
+  const users = store.get('wb_users', []);
+  const u = users.find(x=>x.email === user.email);
+  const available = (u?.wallet?.available || 0);
   if(amount > available) return alert('Insufficient balance');
-  // create withdraw request (pending for admin)
-  PENDING_WITHDRAWS.push({ id:Date.now(), user:CURRENT_USER.email, amount, method, account, status:'Pending', date:new Date().toISOString().slice(0,10) });
-  WALLET_TX.push({ date:new Date().toISOString().slice(0,10), desc:'Withdrawal request', amount:-amount, status:'Pending' });
-  persistAll(); renderWallet(); renderAdminTables(); document.getElementById('withdrawMsg').innerText='Withdrawal requested (pending admin approval)';
+  // create withdraw record pending approval
+  const withdraws = store.get('wb_withdraws', []);
+  withdraws.push({ id: Date.now(), user: user.email, amount, method, account, status:'Pending', date: new Date().toISOString().slice(0,10) });
+  store.set('wb_withdraws', withdraws);
+  // deduct available immediately (soft hold)
+  u.wallet.available -= amount; store.set('wb_users', users);
+  alert('Withdrawal requested (pending admin approval)');
+  renderWallet(); renderAdminTables();
+});
+
+/* Helper: transactions are withdraws array (we reuse) */
+
+/* ============================
+   DELIVERY LIST (user view)
+   ============================ */
+function renderUserDeliveries(){
+  const user = getCurrentUser(); if(!user) return;
+  // not wired to a dedicated UI here — admin handles deliveries and user wallet updates are visible in wallet.
 }
 
-/* -------------------------
-   DELIVERY UI
-   ------------------------- */
-function renderDeliveries(){
-  const container = document.getElementById('deliveryList');
-  container.innerHTML='';
-  (DELIVERIES || []).forEach(d=>{
-    const card = document.createElement('div'); card.className='card';
-    card.innerHTML = `<h3>Order ${d.id}</h3><p class="muted">Placed: ${d.date}</p><p>Price: Ksh ${d.price}</p><p>Status: <strong>${d.status}</strong></p>
-      <div style="margin-top:8px" class="space-between"><div>
-      ${d.verified ? '<span style="color:var(--success); font-weight:700">Delivered & Confirmed</span>' : `<button class="btn" onclick="confirmDelivery(${d.id})">Confirm Delivery</button>`}
+/* ============================
+   PROFILE
+   ============================ */
+function renderProfile(){
+  const user = getCurrentUser();
+  const area = document.getElementById('profileArea');
+  if(!user){ area.innerHTML = '<p class="small">Not signed in</p>'; return; }
+  area.innerHTML = `
+    <div style="display:grid;grid-template-columns:1fr 280px;gap:12px">
+      <div>
+        <label>Full name</label><input id="pfName" value="${escapeHtml(user.name)}">
+        <label>Email</label><input id="pfEmail" value="${escapeHtml(user.email)}" disabled>
+        <label>Role</label><input value="${escapeHtml(user.role)}" disabled>
+        <label>Membership Tier</label>
+        <select id="pfTier">
+          <option value="bronze"${user.tier==='bronze'?' selected':''}>Bronze</option>
+          <option value="silver"${user.tier==='silver'?' selected':''}>Silver</option>
+          <option value="gold"${user.tier==='gold'?' selected':''}>Gold</option>
+        </select>
+        <div style="margin-top:10px"><button class="btn primary" onclick="saveProfile()">Save</button> <button class="btn" onclick="logout()">Logout</button></div>
       </div>
-      <div>${d.progress}%</div></div>`;
-    container.appendChild(card);
-  });
+      <div class="card small">
+        <div><strong>Referral code</strong></div>
+        <div style="margin-top:8px">${escapeHtml(user.refCode || '')}</div>
+        <div style="margin-top:12px"><button class="btn" onclick="showPage('referrals')">Referral Dashboard</button></div>
+      </div>
+    </div>
+  `;
 }
-function confirmDelivery(id){
-  const delivery = DELIVERIES.find(x=>x.id===id);
-  if(!delivery) return;
-  delivery.status='Delivered'; delivery.progress=100; delivery.verified=true;
-  // release commissions associated (simple)
-  COMMISSIONS.filter(c=>c.source && c.source.includes(id)).forEach(c=>c.status='Paid');
-  persistAll(); renderDeliveries(); renderWallet(); renderReferrals();
-  alert('Delivery confirmed — commission released (simulated).');
+function saveProfile(){
+  const user = getCurrentUser();
+  const users = store.get('wb_users', []);
+  const u = users.find(x=>x.email === user.email);
+  if(!u) return;
+  u.name = document.getElementById('pfName').value.trim();
+  u.tier = document.getElementById('pfTier').value;
+  store.set('wb_users', users);
+  setCurrentUser(u);
+  alert('Profile saved');
 }
 
-/* -------------------------
-   SELLER SUBMISSIONS
-   ------------------------- */
-function submitProduct(e){
+/* ============================
+   CONTACT & COMMUNITY
+   ============================ */
+document.getElementById('contactForm').addEventListener('submit', (e)=>{
   e.preventDefault();
-  const seller = document.getElementById('sellerName').value.trim();
-  const name = document.getElementById('sellerProduct').value.trim();
-  const category = document.getElementById('sellerCategory').value.trim();
-  const price = Number(document.getElementById('sellerPrice').value);
-  const stock = Number(document.getElementById('sellerStock').value);
-  const license = document.getElementById('sellerLicense').value.trim() || 'license-sim.pdf';
-  if(!seller||!name) return alert('Complete fields');
-  const p = { id: Date.now(), seller, name, category, price, stock, license, status:'Pending' };
-  PENDING_PRODUCTS.push(p);
-  persistAll(); renderSellerTable(); renderAdminTables(); alert('Product submitted for approval.');
-}
+  const messages = store.get('wb_messages', []);
+  messages.push({ id:Date.now(), name:document.getElementById('contactName').value, email:document.getElementById('contactEmail').value, msg:document.getElementById('contactMessage').value, date:new Date().toISOString().slice(0,10) });
+  store.set('wb_messages', messages);
+  alert('Message sent (demo)');
+  e.target.reset();
+});
+function applyMentor(){ alert('Mentorship application submitted (demo)'); }
 
-function renderSellerTable(){
-  const tbl = document.getElementById('sellerTable'); tbl.innerHTML = '<tr><th>Product</th><th>Price</th><th>Status</th></tr>';
-  PENDING_PRODUCTS.forEach(p=>{
-    const tr = document.createElement('tr');
-    tr.innerHTML = `<td>${escapeHtml(p.name)}</td><td>Ksh ${p.price}</td><td>${p.status}</td>`;
-    tbl.appendChild(tr);
+/* ============================
+   REFRESH / UI INIT
+   ============================ */
+function renderTiers(){
+  const container = document.querySelector('#membership .card + div') || null;
+  if(!container) return;
+  container.innerHTML = '';
+  Object.entries(TIERS).forEach(([key,t])=>{
+    const div = document.createElement('div'); div.className='card';
+    div.style.padding='12px';
+    div.innerHTML = `<h4>${t.name}</h4><div class="price">Registration Ksh ${t.reg}</div><div class="small">Commission: ${(t.commission*100).toFixed(2)}% • Direct: Ksh ${t.direct} • Indirect: Ksh ${t.indirect}</div>
+      <div style="margin-top:8px"><button class="btn primary" onclick="chooseTier('${key}')">Choose ${t.name}</button></div>`;
+    container.appendChild(div);
   });
 }
-
-/* -------------------------
-   ADMIN TABLES & ACTIONS
-   ------------------------- */
-function renderAdminTables(){
-  const pt = document.getElementById('adminProductTable'); pt.innerHTML = '<tr><th>Seller</th><th>Product</th><th>Price</th><th>License</th><th>Action</th></tr>';
-  PENDING_PRODUCTS.forEach(p=>{
-    const tr = document.createElement('tr');
-    tr.innerHTML = `<td>${escapeHtml(p.seller)}</td><td>${escapeHtml(p.name)}</td><td>Ksh ${p.price}</td><td>${escapeHtml(p.license)}</td><td><button class="btn" onclick="approveProduct(${p.id})">Approve</button></td>`;
-    pt.appendChild(tr);
-  });
-  const wt = document.getElementById('adminWithdrawTable'); wt.innerHTML = '<tr><th>User</th><th>Amount</th><th>Method</th><th>Action</th></tr>';
-  PENDING_WITHDRAWS.forEach(w=>{
-    const tr = document.createElement('tr');
-    tr.innerHTML = `<td>${escapeHtml(w.user)}</td><td>Ksh ${w.amount}</td><td>${w.method}</td><td><button class="btn" onclick="approveWithdraw(${w.id})">Approve</button></td>`;
-    wt.appendChild(tr);
-  });
-  const mt = document.getElementById('adminMemberTable'); mt.innerHTML = '<tr><th>Name</th><th>Tier</th><th>Commissions</th></tr>';
-  USERS.forEach(u=>{
-    const total = COMMISSIONS.filter(c=>c.user===u.email).reduce((s,c)=>s + (c.amount||0),0);
-    const tr = document.createElement('tr'); tr.innerHTML = `<td>${escapeHtml(u.name)}</td><td>${u.tier||'--'}</td><td>Ksh ${total}</td>`; mt.appendChild(tr);
-  });
+function chooseTier(tier){
+  const user = getCurrentUser();
+  if(!user){ alert('Login required'); showPage('auth'); return; }
+  const users = store.get('wb_users', []);
+  const u = users.find(x=>x.email === user.email);
+  u.tier = tier; store.set('wb_users', users); setCurrentUser(u); alert('Membership updated to '+TIERS[tier].name);
 }
 
-/* Approve product (admin) */
-function approveProduct(id){
-  const idx = PENDING_PRODUCTS.findIndex(p=>p.id===id);
-  if(idx===-1) return;
-  const p = PENDING_PRODUCTS.splice(idx,1)[0];
-  PRODUCTS.push({ id:p.id, name:p.name, price:p.price, desc:p.category + ' — ' + p.name, img:'https://via.placeholder.com/600x400?text=' + encodeURIComponent(p.name), seller:p.seller, stock:p.stock });
-  persistAll(); renderProducts(); renderSellerTable(); renderAdminTables(); toast('Product approved and listed.');
+/* REFRESH initial UIs */
+function init(){
+  updateAccountCard();
+  renderHomeProducts();
+  renderProducts();
+  renderTiers();
+  renderSellerPending();
+  renderAdminTables();
+  updateCartUI();
+  // ensure referral UI uses new data
+  try { renderReferralsUI(); } catch(e){}
 }
+init();
 
-/* Approve withdrawal (admin) */
-function approveWithdraw(id){
-  const idx = PENDING_WITHDRAWS.findIndex(w=>w.id===id);
-  if(idx===-1) return;
-  const w = PENDING_WITHDRAWS.splice(idx,1)[0];
-  WALLET_TX.push({ date:new Date().toISOString().slice(0,10), desc:'Withdrawal paid to '+w.account, amount:-w.amount, status:'Completed' });
-  persistAll(); renderAdminTables(); renderWallet(); toast('Withdrawal approved (simulated).');
-}
+/* ============================
+   ADMIN UI helpers & small functions
+   ============================ */
 
-/* -------------------------
-   ADMIN: Approve payments etc (placeholder)
-   ------------------------- */
-function renderAdminApprovals(){ renderAdminTables(); }
+/* render admin tables invoked above */
+function renderAdminTables(){ if(document.getElementById('admin') && !document.getElementById('admin').classList.contains('hidden')) renderAdminTablesInner(); }
+function renderAdminTablesInner(){ renderAdminTables(); } // wrapper (already defined earlier)
 
-/* -------------------------
-   MISC: Contact, Mentor application
-   ------------------------- */
-function submitContact(e){ e.preventDefault(); alert('Message sent (simulated)'); }
-function applyMentor(){ const reason = document.getElementById('mentorReason').value.trim(); if(!reason) return alert('Add reason'); alert('Mentorship application submitted'); }
+/* view deliveries for admin or user simple listing (not separate view) */
+function renderDeliveriesList(){ /* omitted for brevity */ }
 
-/* -------------------------
-   HELPERS & UTIL
-   ------------------------- */
-function escapeHtml(s){ return String(s).replace(/[&<>"']/g, (m)=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
-function toast(msg){ console.log(msg); alert(msg); }
+/* utility: remove all demo data (not used) */
+function clearDemo(){ /* not exposed */ }
 
-function populateInitialUI(){
-  renderFeatured(); renderProducts(); renderCart(); renderTiers(); populateSignupTiers();
-  updateAccountBox(); renderWallet(); renderSellerTable(); renderAdminTables(); renderDeliveries(); updateCartCount();
-  // expose cart floating if items present
-  if(CART.length>0) document.getElementById('cartFloating').classList.remove('hide');
-}
+/* small helpers */
+function copyToClipboard(str){ navigator.clipboard.writeText(str); }
 
-/* run on load */
-populateInitialUI();
-
-/* Expose a simple profile page as alias (not full UI) */
-function showProfile(){
-  alert('Profile page not implemented in this single-file demo — use account box links.');
-}
-
-/* Allow direct nav via query param (e.g. ?ref=CODE) */
-(function handleQuery(){
-  const params = new URLSearchParams(location.search);
-  if(params.get('ref')){ // remember referral code for next signup
-    document.getElementById('signupRef').value = params.get('ref');
-    showPage('signup');
-  }
-})();
-
-/* quick admin debug: create admin account on first load */
-if(!USERS.find(u=>u.email==='admin@wisebiz.com')){
-  USERS.push({ id:Date.now()+1, name:'Admin', email:'admin@wisebiz.com', password:'admin123', tier:'gold', refCode:'ADMIN01' });
-  persistAll();
-}
+/* initial show home */
+showPage('home');
 </script>
 </body>
 </html>
